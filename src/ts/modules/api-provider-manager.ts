@@ -1,4 +1,3 @@
-import { CONSTANTS } from "./constants";
 import jQuery from "jquery";
 
 export class ApiProviderManager {
