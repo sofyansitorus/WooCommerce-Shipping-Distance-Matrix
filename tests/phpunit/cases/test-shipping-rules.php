@@ -299,4 +299,63 @@ class Test_Wcsdm_Shipping_Rules extends Wcsdm_Unit_Test_Case {
 
 		remove_filter( 'wcsdm_rate_row_match_rules', $callback );
 	}
+
+	// ---------------------------------------------------------------------
+	// Min Distance.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Data for min distance.
+	 *
+	 * @return array
+	 */
+	public function data_min_distance():array {
+		return array(
+			'below minimum'   => array( '1.99', '2', false ),
+			'on the boundary' => array( '2', '2', true ),
+			'above minimum'   => array( '4', '2', true ),
+			'rule blank'      => array( '0.5', '', true ),
+			'rule zero'       => array( '0.5', '0', true ),
+		);
+	}
+
+	/**
+	 * @dataProvider data_min_distance
+	 *
+	 * @param string $km      Distance in km.
+	 * @param string $min     Min distance rule value.
+	 * @param bool   $matches Whether the row should match.
+	 */
+	public function test_min_distance( string $km, string $min, bool $matches ):void {
+		$row    = $this->rate_row( 5, 1, array( 'min_distance' => $min ) );
+		$method = $this->create_method( array( 'table_rates' => array( $row ) ) );
+
+		$result = $this->match( $method, $km, $this->package_with( 1 ) );
+
+		$matches ? $this->assertSame( $row, $result ) : $this->assertNull( $result );
+	}
+
+	public function test_min_distance_uses_configured_unit():void {
+		$row    = $this->rate_row( 10, 1, array( 'min_distance' => '2' ) );
+		$method = $this->create_method(
+			array(
+				'distance_unit' => 'mi',
+				'table_rates'   => array( $row ),
+			)
+		);
+
+		// 3 km is ~1.86 mi, below a 2 mi minimum.
+		$this->assertNull( $this->match( $method, '3', $this->package_with( 1 ) ) );
+		// 4 km is ~2.49 mi.
+		$this->assertSame( $row, $this->match( $method, '4', $this->package_with( 1 ) ) );
+	}
+
+	public function test_min_distance_leaves_a_no_delivery_gap():void {
+		$row    = $this->rate_row( 10, 1, array( 'min_distance' => '1' ) );
+		$method = $this->create_method( array( 'table_rates' => array( $row ) ) );
+
+		// No row covers distances under 1 km, so there is no rate there.
+		$this->assertNull( $this->match( $method, '0.5', $this->package_with( 1 ) ) );
+		$this->assertSame( $row, $this->match( $method, '1.5', $this->package_with( 1 ) ) );
+	}
 }

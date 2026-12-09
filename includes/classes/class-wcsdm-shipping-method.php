@@ -737,23 +737,32 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 				$this
 			);
 
-			// If no pre-calculated result is provided, proceed with API call.
+			// If no pre-calculated result is provided, use the cache or proceed with API call.
 			if ( $result_pre instanceof Wcsdm_Calculate_Distance_Result ) {
 				$result = $result_pre;
 			} else {
-				$result = $provider->calculate_distance(
-					$calculate_distance_destination,
-					$calculate_distance_origin,
-					$this,
-				);
+				$cache_key = $this->get_distance_cache_key( $provider, $calculate_distance_destination, $calculate_distance_origin );
+				$result    = $cache_key ? $this->get_cached_distance_result( $cache_key ) : null;
 
-				do_action(
-					'wcsdm_calculate_distance_post',
-					$result,
-					$calculate_distance_destination,
-					$calculate_distance_origin,
-					$this
-				);
+				if ( ! $result ) {
+					$result = $provider->calculate_distance(
+						$calculate_distance_destination,
+						$calculate_distance_origin,
+						$this,
+					);
+
+					do_action(
+						'wcsdm_calculate_distance_post',
+						$result,
+						$calculate_distance_destination,
+						$calculate_distance_origin,
+						$this
+					);
+
+					if ( $cache_key ) {
+						$this->set_cached_distance_result( $cache_key, $result );
+					}
+				}
 			}
 
 			if ( $result->is_error() ) {
@@ -786,13 +795,48 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 				return;
 			}
 
+			$distance_unit = $this->get_option( 'distance_unit', 'km' );
+
+			// Keep the order line item meta small and hidden: the underscore prefix hides
+			// it from the order screen and emails. The full API exchange goes to the log.
+			$meta_data = array(
+				'_wcsdm_distance'      => $distance->in_unit( $distance_unit ),
+				'_wcsdm_distance_unit' => $distance_unit,
+				'_wcsdm_api_provider'  => $provider->get_slug(),
+			);
+
+			/**
+			 * Filters the meta data saved with the shipping rate and copied to the order.
+			 *
+			 * @since 3.2.0
+			 *
+			 * @param array                           $meta_data Rate meta data.
+			 * @param Wcsdm_Distance                  $distance  The calculated distance.
+			 * @param Wcsdm_Calculate_Distance_Result $result    The distance calculation result.
+			 * @param Wcsdm_Shipping_Method           $instance  The shipping method instance.
+			 */
+			$meta_data = apply_filters( 'wcsdm_rate_meta_data', $meta_data, $distance, $result, $this );
+
 			$rate = array(
 				'id'        => $this->get_rate_id(),
 				'cost'      => $this->get_rate_cost_by_rate_row( $rate_row_matched, $distance, $package ),
 				'label'     => $this->get_rate_label_by_rate_row( $rate_row_matched, $distance ),
 				'package'   => $package,
-				'meta_data' => $result->get_dispatcher()->to_array(),
+				'meta_data' => $meta_data,
 			);
+
+			// Successful calculations happen on every cart update, so only log them
+			// while WooCommerce shipping debug mode is on.
+			if ( 'yes' === get_option( 'woocommerce_shipping_debug_mode', 'no' ) ) {
+				$this->maybe_write_log(
+					'debug',
+					'Shipping rate calculated.',
+					array(
+						'rate' => array_diff_key( $rate, array( 'package' => true ) ),
+						'api'  => $result->get_dispatcher()->to_array(),
+					)
+				);
+			}
 
 			$this->add_rate( $rate );
 		} catch ( \Throwable $th ) {
@@ -804,6 +848,137 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Get how long a calculated distance is cached, in seconds.
+	 *
+	 * Reads the 'distance_cache_ttl' setting (hours). Zero disables the cache.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return int Cache lifetime in seconds, 0 when caching is disabled.
+	 */
+	public function get_distance_cache_ttl():int {
+		$hours = $this->get_option( 'distance_cache_ttl', '0' );
+		$ttl   = is_numeric( $hours ) ? (int) round( (float) $hours * HOUR_IN_SECONDS ) : 0;
+
+		/**
+		 * Filters the distance cache lifetime in seconds. Return 0 to disable the cache.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param int                   $ttl      Cache lifetime in seconds.
+		 * @param Wcsdm_Shipping_Method $instance The shipping method instance.
+		 */
+		return max( 0, (int) apply_filters( 'wcsdm_distance_cache_ttl', $ttl, $this ) );
+	}
+
+	/**
+	 * Build the cache key for a distance calculation.
+	 *
+	 * The key covers everything that changes the result: the provider, its settings
+	 * for this instance (travel mode, avoid options, API key), the origin and the
+	 * destination. Changing any of them makes a new key, so stale entries are never read.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param Wcsdm_API_Provider_Base $provider    The selected API provider.
+	 * @param Wcsdm_Location          $destination The destination location.
+	 * @param Wcsdm_Location          $origin      The origin location.
+	 *
+	 * @return string|null The transient name, or null when caching is disabled.
+	 */
+	private function get_distance_cache_key( Wcsdm_API_Provider_Base $provider, Wcsdm_Location $destination, Wcsdm_Location $origin ):?string {
+		if ( ! $this->get_distance_cache_ttl() ) {
+			return null;
+		}
+
+		$provider_settings = array();
+
+		foreach ( array_keys( $provider->get_settings_fields( 'calculation' ) ) as $key ) {
+			$field_key                       = $provider->get_field_key( $key );
+			$provider_settings[ $field_key ] = $this->get_option( $field_key );
+		}
+
+		$parts = array(
+			'provider'    => $provider->get_slug(),
+			'settings'    => $provider_settings,
+			'origin'      => $origin->to_array(),
+			'destination' => $destination->to_array(),
+		);
+
+		// Addresses typed with different case or spacing are the same place.
+		$hash_source = strtolower( preg_replace( '/\s+/', ' ', (string) wp_json_encode( $parts ) ) );
+
+		return 'wcsdm_distance_' . md5( $hash_source );
+	}
+
+	/**
+	 * Read a cached distance result.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $cache_key The transient name.
+	 *
+	 * @return Wcsdm_Calculate_Distance_Result|null The cached result, or null on a miss.
+	 */
+	private function get_cached_distance_result( string $cache_key ):?Wcsdm_Calculate_Distance_Result {
+		$cached = get_transient( $cache_key );
+
+		if ( ! is_array( $cached ) || empty( $cached['distance'] ) || empty( $cached['request'] ) ) {
+			return null;
+		}
+
+		try {
+			$dispatcher = Wcsdm_Request_Dispatcher::from_array(
+				array(
+					'request'  => $cached['request'],
+					'response' => array(
+						'code'      => 200,
+						'headers'   => array( 'x-wcsdm-cache' => 'hit' ),
+						'body'      => '',
+						'body_json' => null,
+					),
+				)
+			);
+
+			return Wcsdm_Calculate_Distance_Result::distance( Wcsdm_Distance::from_array( $cached['distance'] ), $dispatcher );
+		} catch ( \Throwable $th ) {
+			delete_transient( $cache_key );
+
+			return null;
+		}
+	}
+
+	/**
+	 * Cache a successful distance result.
+	 *
+	 * Only the distance and the masked request are stored, not the response body.
+	 * Errors are never cached.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string                          $cache_key The transient name.
+	 * @param Wcsdm_Calculate_Distance_Result $result    The distance result.
+	 *
+	 * @return void
+	 */
+	private function set_cached_distance_result( string $cache_key, Wcsdm_Calculate_Distance_Result $result ):void {
+		if ( $result->is_error() ) {
+			return;
+		}
+
+		$dispatcher = $result->get_dispatcher()->to_array();
+
+		set_transient(
+			$cache_key,
+			array(
+				'distance' => $result->get_distance()->to_array(),
+				'request'  => $dispatcher['request'],
+			),
+			$this->get_distance_cache_ttl()
+		);
 	}
 
 	/**

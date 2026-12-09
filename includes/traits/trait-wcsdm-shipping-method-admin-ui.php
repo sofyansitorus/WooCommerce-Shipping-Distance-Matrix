@@ -592,6 +592,15 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 					}
 				}
 
+				$min_distance = $rate['min_distance'] ?? '';
+				$max_distance = $rate['max_distance'] ?? '';
+
+				if ( is_numeric( $min_distance ) && is_numeric( $max_distance ) && (float) $min_distance && (float) $min_distance > (float) $max_distance ) {
+					// translators: %d = row number.
+					$this->add_error( $this->format_error_message( wp_sprintf( __( 'Row #%d » Min Distance cannot be greater than Max Distance', 'wcsdm' ), ( $index + 1 ) ), $field ) );
+					$is_error = true;
+				}
+
 				$rates_rule_fields[ $index ] = wp_json_encode( $item_rule );
 			}
 		}

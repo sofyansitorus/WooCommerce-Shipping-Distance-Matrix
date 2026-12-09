@@ -102,7 +102,10 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 			$total_cost_type = $this->get_option( 'total_cost_type', 'fixed' );
 		}
 
-		if ( strpos( $total_cost_type, 'flat__' ) === 0 ) {
+		if ( empty( $flat ) ) {
+			// Nothing in the package needs shipping: min()/max() would throw on an empty array.
+			$cost = 0;
+		} elseif ( strpos( $total_cost_type, 'flat__' ) === 0 ) {
 			switch ( $total_cost_type ) {
 				case 'flat__lowest':
 					$cost = min( $flat );
@@ -170,7 +173,11 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 			}
 		}
 
-		$discount = $this->get_rate_row_value( 'discount', $rate_row_match, $this->get_option( 'discount' ) );
+		$discount = $this->get_rate_row_value( 'discount', $rate_row_match, '' );
+
+		if ( ! strlen( $discount ) ) {
+			$discount = $this->get_option( 'discount', '' );
+		}
 
 		if ( $discount ) {
 			$discount_type = $this->get_rate_row_value( 'discount_type', $rate_row_match, 'inherit' );
@@ -189,6 +196,9 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 				$cost -= ( ( $cost * $discount ) / 100 );
 			}
 		}
+
+		// A fixed discount larger than the cost must not produce a negative rate.
+		$cost = max( 0, $cost );
 
 		$min_cost = $this->get_rate_row_value( 'min_cost', $rate_row_match, '' );
 
@@ -209,6 +219,19 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 		if ( $max_cost && $max_cost < $cost ) {
 			$cost = $max_cost;
 		}
+
+		/**
+		 * Filters the final shipping cost for a matched rate row.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param float|int             $cost           The calculated cost after all adjustments and limits.
+		 * @param array                 $rate_row_match The matched rate row.
+		 * @param Wcsdm_Distance        $distance       The calculated distance.
+		 * @param array                 $package        The shipping package.
+		 * @param Wcsdm_Shipping_Method $instance       The shipping method instance.
+		 */
+		$cost = apply_filters( 'wcsdm_rate_cost', $cost, $rate_row_match, $distance, $package, $this );
 
 		return wc_format_decimal( $cost, '' );
 	}

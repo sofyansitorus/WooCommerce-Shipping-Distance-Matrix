@@ -476,6 +476,18 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			}
 		}
 
+		$fields['distance_cache_ttl'] = array(
+			// Field settings.
+			'type'              => 'number',
+			'title'             => __( 'Distance Cache (Hours)', 'wcsdm' ),
+			'description'       => __( 'Reuse a calculated distance for the same address for this many hours, so repeat customers and repeat checkouts do not trigger new API requests. Set to 0 to disable.', 'wcsdm' ),
+			'default'           => '0',
+			'custom_attributes' => array(
+				'min'  => '0',
+				'step' => 'any',
+			),
+		);
+
 		foreach ( $fields as $key => $field ) {
 			$this->fields_group_api_provider->add_field( $field, $key );
 		}
@@ -978,6 +990,34 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		);
 
 		$fields = array(
+			'min_distance'       => array(
+				// Field settings.
+				'type'              => 'number',
+				'title'             => __( 'Min Distance', 'wcsdm' ),
+				'description'       => __( 'The minimum distance rule for the shipping rate. The rate only applies when the distance is equal to or greater than this value. Leave blank or fill with zero value to disable this rule.', 'wcsdm' ),
+				'default'           => '',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'step' => 'any',
+				),
+
+				// Rate field settings.
+				'is_rule'           => true,
+				'rule_callback'     => function( array $rate_row, array $package, Wcsdm_Distance $distance ):bool {
+					$min_distance = $rate_row['min_distance'] ?? '';
+
+					if ( ! is_numeric( $min_distance ) || ! $min_distance ) {
+						return true;
+					}
+
+					return (float) $distance->in_unit( $this->get_option( 'distance_unit', 'km' ) ) >= (float) $min_distance;
+				},
+				'rate_field'        => array(
+					'hidden'   => true,
+					'dummy'    => true,
+					'advanced' => true,
+				),
+			),
 			'max_distance'       => array(
 				// Field settings.
 				'type'              => 'number',

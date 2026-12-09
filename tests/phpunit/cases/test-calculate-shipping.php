@@ -197,4 +197,116 @@ class Test_Wcsdm_Calculate_Shipping extends Wcsdm_Unit_Test_Case {
 
 		$this->assertNull( $this->rate( $method, $this->fill_cart( array( array( $this->create_product(), 1 ) ) ) ) );
 	}
+
+	// ---------------------------------------------------------------------
+	// Rate meta data.
+	// ---------------------------------------------------------------------
+
+	public function test_rate_meta_is_small_and_hidden():void {
+		$this->mock_fixture( 'routes.googleapis.com', 'google/route-ok.json' );
+
+		$method = $this->create_method( array( 'table_rates' => array( $this->rate_row( 20, 1 ) ) ) );
+		$rate   = $this->rate( $method, $this->fill_cart( array( array( $this->create_product(), 1 ) ) ) );
+
+		$meta = $rate->get_meta_data();
+
+		// WooCommerce adds its own "Items" meta in add_rate(); everything else is ours.
+		unset( $meta['Items'] );
+
+		$this->assertSame( array( '_wcsdm_distance', '_wcsdm_distance_unit', '_wcsdm_api_provider' ), array_keys( $meta ) );
+		$this->assertEqualsWithDelta( 12.345, (float) $meta['_wcsdm_distance'], 0.01 );
+		$this->assertSame( 'km', $meta['_wcsdm_distance_unit'] );
+		$this->assertSame( 'google', $meta['_wcsdm_api_provider'] );
+
+		// The API key must never reach the order.
+		$this->assertStringNotContainsString( 'test-google-key', wp_json_encode( $meta ) );
+	}
+
+	// ---------------------------------------------------------------------
+	// Distance cache.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Number of mocked requests that went to the Google Routes API.
+	 *
+	 * @return int
+	 */
+	private function google_request_count():int {
+		return count(
+			array_filter(
+				$this->http_requests,
+				function ( $request ) {
+					return false !== strpos( $request['url'], 'routes.googleapis.com' );
+				}
+			)
+		);
+	}
+
+	public function test_distance_cache_is_off_by_default():void {
+		$this->mock_fixture( 'routes.googleapis.com', 'google/route-ok.json' );
+
+		$method  = $this->create_method( array( 'table_rates' => array( $this->rate_row( 20, 1 ) ) ) );
+		$package = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+
+		$this->rate( $method, $package );
+		$this->rate( $method, $package );
+
+		$this->assertSame( 2, $this->google_request_count() );
+	}
+
+	public function test_distance_cache_reuses_result_for_same_address():void {
+		$this->mock_fixture( 'routes.googleapis.com', 'google/route-ok.json' );
+
+		$method  = $this->create_method(
+			array(
+				'distance_cache_ttl' => '24',
+				'table_rates'        => array( $this->rate_row( 20, 1 ) ),
+			)
+		);
+		$product = $this->create_product();
+
+		$first  = $this->rate( $method, $this->fill_cart( array( array( $product, 1 ) ) ) );
+		// Same place typed with different case and spacing.
+		$second = $this->rate( $method, $this->fill_cart( array( array( $product, 1 ) ), array( 'address_1' => '100  UNIVERSITY Ave' ) ) );
+
+		$this->assertSame( 1, $this->google_request_count() );
+		$this->assertSame( $first->get_cost(), $second->get_cost() );
+
+		// A different address is a cache miss.
+		$this->rate( $method, $this->fill_cart( array( array( $product, 1 ) ), array( 'address_1' => '200 Hamilton Ave' ) ) );
+
+		$this->assertSame( 2, $this->google_request_count() );
+	}
+
+	public function test_distance_cache_key_changes_with_provider_settings():void {
+		$this->mock_fixture( 'routes.googleapis.com', 'google/route-ok.json' );
+
+		$settings = array(
+			'distance_cache_ttl' => '24',
+			'table_rates'        => array( $this->rate_row( 20, 1 ) ),
+		);
+		$package  = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+
+		$this->rate( $this->create_method( $settings ), $package );
+		$this->rate( $this->create_method( $settings + array( 'google_api_key' => 'another-key' ) ), $package );
+
+		$this->assertSame( 2, $this->google_request_count() );
+	}
+
+	public function test_distance_cache_does_not_store_errors():void {
+		$this->mock_fixture( 'routes.googleapis.com', 'google/error-invalid-key.json', 400 );
+
+		$method  = $this->create_method(
+			array(
+				'distance_cache_ttl' => '24',
+				'table_rates'        => array( $this->rate_row( 20, 1 ) ),
+			)
+		);
+		$package = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+
+		$this->assertNull( $this->rate( $method, $package ) );
+		$this->assertNull( $this->rate( $method, $package ) );
+
+		$this->assertSame( 2, $this->google_request_count() );
+	}
 }

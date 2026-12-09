@@ -320,4 +320,61 @@ class Test_Wcsdm_Rate_Cost extends Wcsdm_Unit_Test_Case {
 
 		$this->assertSame( 'Delivery (Distance: 3.5 km)', $this->call_private( $method, 'get_rate_label_by_rate_row', array( $row, Wcsdm_Distance::from_km( '3.5' ) ) ) );
 	}
+
+	// ---------------------------------------------------------------------
+	// Edge cases.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * @dataProvider data_total_cost_type
+	 *
+	 * @param string $type Total cost type.
+	 */
+	public function test_package_without_shippable_items_costs_zero( string $type ):void {
+		$row    = $this->rate_row( 100, 2 );
+		$method = $this->create_method(
+			array(
+				'total_cost_type' => $type,
+				'table_rates'     => array( $row ),
+			)
+		);
+
+		$virtual = $this->create_product( 10 );
+		$virtual->set_virtual( true );
+		$virtual->save();
+
+		// Flat types used to call min()/max() on an empty array, which throws on PHP 8.
+		$this->assertEqualsWithDelta( 0, (float) $this->cost( $method, $row, $this->fill_cart( array( array( $virtual, 1 ) ) ) ), 0.0001 );
+	}
+
+	public function test_fixed_discount_larger_than_cost_is_clamped_to_zero():void {
+		$row    = $this->rate_row( 100, 2 );
+		$method = $this->create_method(
+			array(
+				'discount'      => '50',
+				'discount_type' => 'fixed',
+				'table_rates'   => array( $row ),
+			)
+		);
+
+		$package = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+
+		$this->assertEqualsWithDelta( 0, (float) $this->cost( $method, $row, $package ), 0.0001 );
+	}
+
+	public function test_rate_cost_filter():void {
+		$row    = $this->rate_row( 100, 2 );
+		$method = $this->create_method( array( 'table_rates' => array( $row ) ) );
+
+		$package  = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+		$callback = function ( $cost ) {
+			return $cost + 1.5;
+		};
+
+		add_filter( 'wcsdm_rate_cost', $callback );
+
+		$this->assertEqualsWithDelta( 21.5, (float) $this->cost( $method, $row, $package ), 0.0001 );
+
+		remove_filter( 'wcsdm_rate_cost', $callback );
+	}
 }
