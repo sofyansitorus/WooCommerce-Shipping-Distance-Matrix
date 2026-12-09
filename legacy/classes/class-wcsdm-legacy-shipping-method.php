@@ -134,7 +134,7 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 				$migration_delete_options = $migration->get_delete_options();
 
 				// Update the settings data.
-				if ( $migration_update_options || $migration_update_options ) {
+				if ( $migration_update_options || $migration_delete_options ) {
 					$instance_settings = $this->instance_settings;
 
 					if ( $migration_update_options ) {
@@ -155,7 +155,7 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 				}
 
 				// Update the latest version migrated option.
-				update_option( $data_version_option_key, $$migration->get_version(), 'yes' );
+				update_option( $data_version_option_key, $migration->get_version(), 'yes' );
 			}
 		}
 	}
