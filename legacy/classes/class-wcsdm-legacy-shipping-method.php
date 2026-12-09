@@ -1422,7 +1422,7 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 
 					if ( 'fixed' === $surcharge_type ) {
 						$cost += $surcharge;
-					} elseif ( 'percent' === $surcharge_type ) {
+					} elseif ( in_array( $surcharge_type, array( 'percentage', 'percent' ), true ) ) {
 						$cost += ( ( $cost * $surcharge ) / 100 );
 					}
 				}
@@ -1446,7 +1446,7 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 
 					if ( 'fixed' === $discount_type ) {
 						$cost -= $discount;
-					} elseif ( 'percent' === $discount_type ) {
+					} elseif ( in_array( $discount_type, array( 'percentage', 'percent' ), true ) ) {
 						$cost -= ( ( $cost * $discount ) / 100 );
 					}
 				}

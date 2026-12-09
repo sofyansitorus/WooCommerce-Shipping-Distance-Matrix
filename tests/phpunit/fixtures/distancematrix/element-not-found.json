@@ -1,0 +1,6 @@
+{
+  "destination_addresses": [""],
+  "origin_addresses": ["1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA"],
+  "rows": [ { "elements": [ { "status": "NOT_FOUND" } ] } ],
+  "status": "OK"
+}

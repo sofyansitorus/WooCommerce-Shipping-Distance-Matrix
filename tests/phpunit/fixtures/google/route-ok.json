@@ -1,0 +1,8 @@
+{
+  "routes": [
+    {
+      "distanceMeters": 12345,
+      "duration": "1234s"
+    }
+  ]
+}

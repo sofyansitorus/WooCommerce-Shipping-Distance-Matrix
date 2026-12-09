@@ -121,6 +121,12 @@ I always welcome and encourage contributions to this plugin. Please visit the pl
 
 == Changelog ==
 
+= 3.2.0 =
+
+* Fix - Resolved an issue where "Percentage" surcharge and discount types were never applied to the shipping cost.
+* Fix - Resolved an issue where HERE routes with more than one section (for example a car ferry) returned a distance that was too short.
+* Dev - Added PHPUnit tests for the table rate rules, rate cost calculation and API provider responses.
+
 = 3.1.5 =
 
 * Fix - Resolved an issue where the "Min Order Quantity" rule was not working properly.

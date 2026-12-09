@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "title": "100 University Ave, Palo Alto, CA 94301-1704, United States",
+      "id": "here:af:streetsection:abc",
+      "resultType": "houseNumber",
+      "houseNumberType": "PA",
+      "address": { "label": "100 University Ave, Palo Alto, CA 94301-1704, United States", "countryCode": "USA" },
+      "position": { "lat": 37.4443, "lng": -122.1611 },
+      "access": [ { "lat": 37.44425, "lng": -122.16115 } ],
+      "scoring": { "queryScore": 1.0 }
+    }
+  ]
+}

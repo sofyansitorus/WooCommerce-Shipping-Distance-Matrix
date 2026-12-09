@@ -1,0 +1,7 @@
+{
+  "destination_addresses": [],
+  "origin_addresses": [],
+  "rows": [],
+  "status": "REQUEST_DENIED",
+  "error_message": "The provided API key is invalid or token limit exceeded."
+}

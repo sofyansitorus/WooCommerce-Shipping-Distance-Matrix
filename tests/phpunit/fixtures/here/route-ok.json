@@ -1,0 +1,17 @@
+{
+  "routes": [
+    {
+      "id": "c3b2e9f1-0d6e-4b6d-9a39-6a2b8f0f4f11",
+      "sections": [
+        {
+          "id": "1b2d1e3c-6c2a-4f3a-8e5e-2f1f4a7c9d01",
+          "type": "vehicle",
+          "departure": { "place": { "type": "place", "location": { "lat": 37.423021, "lng": -122.083739 } } },
+          "arrival": { "place": { "type": "place", "location": { "lat": 37.4443, "lng": -122.1611 } } },
+          "summary": { "duration": 1234, "length": 12345, "baseDuration": 1100 },
+          "transport": { "mode": "car" }
+        }
+      ]
+    }
+  ]
+}

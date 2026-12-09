@@ -1,0 +1,18 @@
+{
+  "destination_addresses": ["100 University Ave, Palo Alto, CA 94301, USA"],
+  "origin_addresses": ["1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA"],
+  "rows": [
+    {
+      "elements": [
+        {
+          "distance": { "text": "12.3 km", "value": 12345 },
+          "duration": { "text": "21 mins", "value": 1234 },
+          "origin": "37.423021,-122.083739",
+          "destination": "100 University Ave, Palo Alto, CA 94301, US",
+          "status": "OK"
+        }
+      ]
+    }
+  ],
+  "status": "OK"
+}

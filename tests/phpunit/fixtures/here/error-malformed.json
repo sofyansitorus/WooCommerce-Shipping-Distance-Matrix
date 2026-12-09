@@ -1,0 +1,8 @@
+{
+  "title": "Malformed request",
+  "status": 400,
+  "code": "E605001",
+  "cause": "Error while parsing request: 'destination' is required",
+  "action": "",
+  "correlationId": "4199533b-6290-41db-8d79-edf4f4019a74"
+}
