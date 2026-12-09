@@ -30,6 +30,7 @@ This plugin is perfect for store owners who want to charge customers for deliver
     *   **Restrictions:** Avoid Tolls, Highways, Ferries, or Indoor routes.
 * **Conditional Shipping:** Restrict shipping based on minimum/maximum order quantity, amount, or distance.
 * **Customer Transparency:** Display calculated distance on the cart and checkout pages.
+* **Cart and Checkout Blocks:** Works with both the block-based Cart and Checkout and the classic shortcode pages, including the shipping calculator.
 * **Easy Configuration:** Simple and straightforward settings panel.
 
 = Demo =
@@ -97,6 +98,10 @@ In the search field type “WooReer” and click Search Plugins. You can install
 
 == Frequently Asked Questions ==
 
+= Does it work with the WooCommerce Cart and Checkout blocks? =
+
+Yes. WooReer declares compatibility with the Cart and Checkout blocks and works with the classic shortcode-based pages too. In the shipping calculator, customers can estimate rates with just their city, state and postcode on either.
+
 = Where can I get support or report a bug? =
 
 You can create a support ticket at plugin support forum:
@@ -126,6 +131,8 @@ I always welcome and encourage contributions to this plugin. Please visit the pl
 * Fix - Resolved an issue where "Percentage" surcharge and discount types were never applied to the shipping cost.
 * Fix - Resolved an issue where an empty or non-numeric store latitude/longitude passed validation on PHP 7.4.
 * Fix - Resolved an issue where HERE routes with more than one section (for example a car ferry) returned a distance that was too short.
+* Enhancement - Declared compatibility with the WooCommerce Cart and Checkout blocks.
+* Fix - Resolved an issue where the block-based shipping calculator required a street address when the Store API request came without a matching Referer header or from the Checkout block.
 * Dev - Added PHPUnit tests for the table rate rules, rate cost calculation and API provider responses.
 
 = 3.1.5 =
