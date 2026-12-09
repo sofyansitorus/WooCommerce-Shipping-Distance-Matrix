@@ -105,7 +105,7 @@ class Wcsdm_API_Providers {
 	 * @since  3.0
 	 * @return Wcsdm_API_Providers The singleton instance of the providers manager.
 	 */
-	public static function init():Wcsdm_API_Providers {
+	public static function init(): Wcsdm_API_Providers {
 		// Create instance only once (lazy initialization).
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -130,7 +130,7 @@ class Wcsdm_API_Providers {
 	 * @since  3.0
 	 * @return void
 	 */
-	private function register_providers():void {
+	private function register_providers(): void {
 		// Get the absolute path to the api-providers directory.
 		$providers_dir = WCSDM_PATH . 'includes/api-providers/';
 
@@ -194,7 +194,7 @@ class Wcsdm_API_Providers {
 	 * @throws Exception If a provider with the same slug is already registered.
 	 * @throws Exception If attempting to register after data is locked.
 	 */
-	public function register_provider( Wcsdm_API_Provider_Base $provider ):void {
+	public function register_provider( Wcsdm_API_Provider_Base $provider ): void {
 		// Prevent duplicate registrations by checking if slug already exists.
 		if ( isset( $this->providers[ $provider->get_slug() ] ) ) {
 			throw new Exception( sprintf( 'Duplicate API provider slug detected: %s', $provider->get_slug() ) );
@@ -222,7 +222,7 @@ class Wcsdm_API_Providers {
 	 * @return void
 	 * @throws Exception If attempting to unregister after data is locked.
 	 */
-	public function unregister_provider( string $slug ):void {
+	public function unregister_provider( string $slug ): void {
 		// Check if provider exists in the registry.
 		if ( isset( $this->providers[ $slug ] ) ) {
 			// Prevent modifications after initial registration is complete.
@@ -247,7 +247,7 @@ class Wcsdm_API_Providers {
 	 * @param  string $slug Provider slug (e.g., 'google', 'mapbox', 'distancematrix').
 	 * @return Wcsdm_API_Provider_Base|null Provider instance or null if not found.
 	 */
-	public function get_provider( string $slug ):?Wcsdm_API_Provider_Base {
+	public function get_provider( string $slug ): ?Wcsdm_API_Provider_Base {
 		return isset( $this->providers[ $slug ] ) ? $this->providers[ $slug ] : null;
 	}
 
@@ -264,8 +264,7 @@ class Wcsdm_API_Providers {
 	 * @since  3.0
 	 * @return array<string, Wcsdm_API_Provider_Base> Array of provider instances indexed by slug.
 	 */
-	public function get_all_providers():array {
+	public function get_all_providers(): array {
 		return $this->providers;
 	}
-
 }

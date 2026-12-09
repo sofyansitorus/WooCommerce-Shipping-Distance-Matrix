@@ -399,7 +399,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 *
 	 * @return Wcsdm_API_Provider_Base|null The selected provider instance, or null if no valid provider is configured.
 	 */
-	public function get_selected_provider( string $context = 'calculation' ):?Wcsdm_API_Provider_Base {
+	public function get_selected_provider( string $context = 'calculation' ): ?Wcsdm_API_Provider_Base {
 		if ( 'settings' === $context ) {
 			$api_provider = $this->get_post_data_value( 'api_provider' );
 		} else {
@@ -423,7 +423,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 * @since 3.0
 	 * @return string|null The data version string if set, null otherwise.
 	 */
-	private function get_data_version():?string {
+	private function get_data_version(): ?string {
 		$unset = false;
 
 		if ( ! isset( $this->instance_form_fields['data_version'] ) ) {
@@ -458,7 +458,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 *
 	 * @return Wcsdm_Location The destination location object.
 	 */
-	private function get_calculate_distance_destination( $package ):?Wcsdm_Location {
+	private function get_calculate_distance_destination( $package ): ?Wcsdm_Location {
 		$pre = apply_filters(
 			'wcsdm_calculate_distance_destination_pre',
 			null,
@@ -552,7 +552,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 *
 	 * @return Wcsdm_Location The origin location object.
 	 */
-	private function get_calculate_distance_origin( $package ):?Wcsdm_Location {
+	private function get_calculate_distance_origin( $package ): ?Wcsdm_Location {
 		$origin_lat = $this->get_option( 'origin_lat' );
 
 		if ( ! wcsdm_validate_latitude( $origin_lat ) ) {
@@ -838,7 +838,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 *
 	 * @return bool True if logging is enabled, false otherwise.
 	 */
-	public function is_log_enabled():bool {
+	public function is_log_enabled(): bool {
 		/**
 		 * Filters whether to write log entries for this shipping method instance.
 		 *
@@ -892,7 +892,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 * @param  string|null $group Optional. Log group name for categorizing log entries. Default null.
 	 * @return void
 	 */
-	public function maybe_write_log( string $level, string $message, array $data = array(), ?string $group = null ):void {
+	public function maybe_write_log( string $level, string $message, array $data = array(), ?string $group = null ): void {
 		if ( ! $this->is_log_enabled() ) {
 			return;
 		}

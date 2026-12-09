@@ -178,7 +178,7 @@ class Wcsdm_Location {
 	 * @param string $address The address string to create the location from.
 	 * @return Wcsdm_Location A new location instance with the specified address.
 	 */
-	public static function from_address( string $address ):Wcsdm_Location {
+	public static function from_address( string $address ): Wcsdm_Location {
 		$location = new self( self::LOCATION_TYPE_ADDRESS );
 
 		$location->set_address( $address );
@@ -275,7 +275,7 @@ class Wcsdm_Location {
 	 * @param array $address_array The address components array.
 	 * @return Wcsdm_Location A new location instance with the specified address array.
 	 */
-	public static function from_address_array( array $address_array ):Wcsdm_Location {
+	public static function from_address_array( array $address_array ): Wcsdm_Location {
 		$location = new self( self::LOCATION_TYPE_ADDRESS_ARRAY );
 
 		$location->set_address_array( $address_array );
@@ -315,7 +315,7 @@ class Wcsdm_Location {
 	 * @return array The address components array.
 	 * @throws Exception If location type is invalid or location data is in error state.
 	 */
-	public function get_address_array():array {
+	public function get_address_array(): array {
 		// Verify location type and error state before returning the address array.
 		$this->maybe_throw_error( self::LOCATION_TYPE_ADDRESS_ARRAY );
 
@@ -379,7 +379,7 @@ class Wcsdm_Location {
 	 * @return array{latitude: float, longitude: float} The coordinates as an associative array.
 	 * @throws Exception If location type is invalid or location data is in error state.
 	 */
-	public function get_coordinates():array {
+	public function get_coordinates(): array {
 		// Verify location type and error state before returning the coordinates.
 		$this->maybe_throw_error( self::LOCATION_TYPE_COORDINATES );
 
@@ -397,7 +397,7 @@ class Wcsdm_Location {
 	 * @return float The latitude coordinate value.
 	 * @throws Exception If location type is invalid or location data is in error state.
 	 */
-	public function get_coordinates_latitude():float {
+	public function get_coordinates_latitude(): float {
 		// Verify location type and error state before accessing coordinates.
 		$this->maybe_throw_error( self::LOCATION_TYPE_COORDINATES );
 
@@ -415,7 +415,7 @@ class Wcsdm_Location {
 	 * @return float The longitude coordinate value.
 	 * @throws Exception If location type is invalid or location data is in error state.
 	 */
-	public function get_coordinates_longitude():float {
+	public function get_coordinates_longitude(): float {
 		// Verify location type and error state before accessing coordinates.
 		$this->maybe_throw_error( self::LOCATION_TYPE_COORDINATES );
 
@@ -434,7 +434,7 @@ class Wcsdm_Location {
 	 * @throws Exception If location data is invalid or type doesn't match.
 	 * @return void
 	 */
-	private function maybe_throw_error( string $location_type ):void {
+	private function maybe_throw_error( string $location_type ): void {
 		// Check if any validation error occurred during data assignment.
 		if ( $this->is_error() ) {
 			throw new Exception( 'Invalid location data!' );
@@ -455,7 +455,7 @@ class Wcsdm_Location {
 	 * @since 3.0
 	 * @return string The location type ('address', 'address_array' or 'coordinates').
 	 */
-	public function get_location_type():string {
+	public function get_location_type(): string {
 		return $this->location_type;
 	}
 
@@ -469,7 +469,7 @@ class Wcsdm_Location {
 	 * @since 3.0
 	 * @return bool True if there are errors, false otherwise.
 	 */
-	public function is_error():bool {
+	public function is_error(): bool {
 		return $this->errors[ $this->get_location_type() ] ?? false;
 	}
 
@@ -483,7 +483,7 @@ class Wcsdm_Location {
 	 * @since 3.0
 	 * @return array An array containing all object variables and their values.
 	 */
-	public function to_array():array {
+	public function to_array(): array {
 		return get_object_vars( $this );
 	}
 
@@ -500,7 +500,7 @@ class Wcsdm_Location {
 	 * @return Wcsdm_Location A new location instance with the specified location data.
 	 * @throws Exception If the location type is invalid or missing.
 	 */
-	public static function from_array( array $location_array ):Wcsdm_Location {
+	public static function from_array( array $location_array ): Wcsdm_Location {
 		$location_type = $location_array['location_type'] ?? '';
 
 		switch ( $location_type ) {

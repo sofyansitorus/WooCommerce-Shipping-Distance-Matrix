@@ -69,7 +69,7 @@ class Wcsdm_Request_Params {
 	 * @param bool   $merge Optional. Whether to merge array values if both exist. Default false.
 	 * @return void
 	 */
-	public function add_param( $value, string $key, ?bool $merge = false ):void {
+	public function add_param( $value, string $key, ?bool $merge = false ): void {
 		// Check if we should merge arrays: merge flag is true, both values are arrays.
 		if ( $merge && is_array( $value ) && $this->has_param( $key ) && is_array( $this->get_param( $key ) ) ) {
 			// Merge the existing array with the new array.
@@ -91,7 +91,7 @@ class Wcsdm_Request_Params {
 	 * @param string $key The param key/name to remove.
 	 * @return void
 	 */
-	public function remove_param( string $key ):void {
+	public function remove_param( string $key ): void {
 		unset( $this->params[ $key ] );
 	}
 
@@ -106,7 +106,7 @@ class Wcsdm_Request_Params {
 	 * @param string $key The param key/name to check.
 	 * @return bool True if the param exists, false otherwise.
 	 */
-	public function has_param( string $key ):bool {
+	public function has_param( string $key ): bool {
 		return isset( $this->params[ $key ] );
 	}
 
@@ -135,7 +135,7 @@ class Wcsdm_Request_Params {
 	 *
 	 * @return array<string, mixed> Associative array of all params.
 	 */
-	public function get_params():array {
+	public function get_params(): array {
 		return $this->params;
 	}
 }

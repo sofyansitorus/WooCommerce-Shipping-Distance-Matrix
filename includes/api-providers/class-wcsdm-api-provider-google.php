@@ -111,7 +111,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 
 				// API request data mapping.
 				'api_request_params_key'       => 'routeModifiers',
-				'api_request_params_sanitizer' => function( $selected_options ):?array {
+				'api_request_params_sanitizer' => function ( $selected_options ): ?array {
 					// Return null if no options are selected to omit the parameter entirely.
 					if ( ! $selected_options ) {
 						return null;
@@ -192,7 +192,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The provider slug: 'google'.
 	 */
-	public function get_slug():string {
+	public function get_slug(): string {
 		return 'google';
 	}
 
@@ -203,7 +203,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The translated provider name displayed in the admin interface.
 	 */
-	public function get_name():string {
+	public function get_name(): string {
 		return __( 'Routes API by Google', 'wcsdm' );
 	}
 
@@ -225,7 +225,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 		Wcsdm_Location $destination,
 		Wcsdm_Location $origin,
 		Wcsdm_Shipping_Method $instance
-	):Wcsdm_Calculate_Distance_Result {
+	): Wcsdm_Calculate_Distance_Result {
 		$request_data = $this->populate_request_params( $instance, 'calculation' );
 
 		$request_headers = $this->populate_request_headers( $instance, 'calculation' );
@@ -264,7 +264,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 		Wcsdm_Location $origin,
 		Wcsdm_Request_Params $request_params,
 		Wcsdm_Request_Headers $request_headers
-	):Wcsdm_Calculate_Distance_Result {
+	): Wcsdm_Calculate_Distance_Result {
 		// Add origin location to request data. Format depends on location type (address or coordinates).
 		$request_params->add_param(
 			$this->format_location( $origin ),
@@ -341,7 +341,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 	 * @param Wcsdm_Location $location The location object to format.
 	 * @return array The formatted location array for API request.
 	 */
-	private function format_location( Wcsdm_Location $location ):array {
+	private function format_location( Wcsdm_Location $location ): array {
 		switch ( $location->get_location_type() ) {
 			// Format as plain address string.
 			case 'address':

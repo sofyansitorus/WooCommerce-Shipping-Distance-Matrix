@@ -80,7 +80,7 @@ interface Wcsdm_API_Provider_Interface {
 	 * @since 3.0
 	 * @return string The provider's unique slug (e.g., 'google', 'mapbox', 'distancematrix').
 	 */
-	public function get_slug():string;
+	public function get_slug(): string;
 
 	/**
 	 * Get the human-readable name of this API provider.
@@ -91,7 +91,7 @@ interface Wcsdm_API_Provider_Interface {
 	 * @since 3.0
 	 * @return string The provider's display name (e.g., 'Google Maps', 'Mapbox').
 	 */
-	public function get_name():string;
+	public function get_name(): string;
 
 	/**
 	 * Get the settings fields configuration for this API provider.
@@ -107,7 +107,7 @@ interface Wcsdm_API_Provider_Interface {
 	 * @param string $context The context in which fields are being requested.
 	 * @return array Array of settings field definitions in WooCommerce format.
 	 */
-	public function get_settings_fields( string $context ):array;
+	public function get_settings_fields( string $context ): array;
 
 	/**
 	 * Calculate the distance between two locations.
@@ -125,5 +125,5 @@ interface Wcsdm_API_Provider_Interface {
 	 * @param Wcsdm_Shipping_Method $instance    The shipping method instance with provider settings.
 	 * @return Wcsdm_Calculate_Distance_Result The calculation result with distance or error information.
 	 */
-	public function calculate_distance( Wcsdm_Location $destination, Wcsdm_Location $origin, Wcsdm_Shipping_Method $instance ):Wcsdm_Calculate_Distance_Result;
+	public function calculate_distance( Wcsdm_Location $destination, Wcsdm_Location $origin, Wcsdm_Shipping_Method $instance ): Wcsdm_Calculate_Distance_Result;
 }

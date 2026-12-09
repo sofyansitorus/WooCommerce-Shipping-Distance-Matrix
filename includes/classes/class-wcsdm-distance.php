@@ -170,7 +170,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return Wcsdm_Distance New instance initialized with meters.
 	 */
-	public static function from_m( string $meters ):Wcsdm_Distance {
+	public static function from_m( string $meters ): Wcsdm_Distance {
 		$instance = new self( $meters, 'm' );
 
 		return $instance;
@@ -187,7 +187,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return Wcsdm_Distance New instance initialized with kilometers.
 	 */
-	public static function from_km( string $kilometers ):Wcsdm_Distance {
+	public static function from_km( string $kilometers ): Wcsdm_Distance {
 		$instance = new self( $kilometers, 'km' );
 
 		return $instance;
@@ -204,7 +204,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return Wcsdm_Distance New instance initialized with miles.
 	 */
-	public static function from_mi( string $miles ):Wcsdm_Distance {
+	public static function from_mi( string $miles ): Wcsdm_Distance {
 		$instance = new self( $miles, 'mi' );
 
 		return $instance;
@@ -224,7 +224,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return void
 	 */
-	public function set_ceiling( bool $ceiling ):void {
+	public function set_ceiling( bool $ceiling ): void {
 		$this->ceiling = $ceiling;
 	}
 
@@ -240,7 +240,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return void
 	 */
-	public function set_formatter( callable $formatter ):void {
+	public function set_formatter( callable $formatter ): void {
 		$this->formatter = $formatter;
 	}
 
@@ -259,7 +259,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return string Distance in kilometers, formatted to 2 decimal places.
 	 */
-	public function in_km():string {
+	public function in_km(): string {
 		// Convert from the current unit to kilometers.
 		switch ( $this->unit ) {
 			case 'm':
@@ -298,7 +298,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return string Distance in miles, formatted to 2 decimal places.
 	 */
-	public function in_mi():string {
+	public function in_mi(): string {
 		// Convert from the current unit to miles.
 		switch ( $this->unit ) {
 			case 'm':
@@ -337,7 +337,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return string Distance in meters, formatted to 2 decimal places.
 	 */
-	public function in_m():string {
+	public function in_m(): string {
 		// Convert from the current unit to meters.
 		switch ( $this->unit ) {
 			case 'km':
@@ -377,7 +377,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return string Distance formatted according to the active formatter and ceiling rules.
 	 */
-	public function in_unit( string $unit ):string {
+	public function in_unit( string $unit ): string {
 		switch ( $unit ) {
 			case 'm':
 				return $this->in_m();
@@ -403,7 +403,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return string The formatted distance value (ceiled if ceiling is enabled).
 	 */
-	private function number_format( string $value ):string {
+	private function number_format( string $value ): string {
 		// Apply ceiling if enabled (rounds up to nearest integer).
 		// Example: 5.01 becomes 6, 5.99 becomes 6, 5.00 stays 5.
 		if ( $this->ceiling ) {
@@ -424,7 +424,7 @@ class Wcsdm_Distance {
 	 *
 	 * @return array Array with keys 'number' and 'unit'.
 	 */
-	public function to_array():array {
+	public function to_array(): array {
 		return array(
 			'number' => $this->number,
 			'unit'   => $this->unit,
@@ -442,7 +442,7 @@ class Wcsdm_Distance {
 	 *
 	 * @throws Exception If the unit is invalid.
 	 */
-	public static function from_array( array $data ):Wcsdm_Distance {
+	public static function from_array( array $data ): Wcsdm_Distance {
 		$instance = new self( $data['number'], $data['unit'] );
 
 		return $instance;

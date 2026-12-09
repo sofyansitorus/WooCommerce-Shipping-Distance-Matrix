@@ -86,7 +86,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return void
 	 */
-	private function init_settings_fields():void {
+	private function init_settings_fields(): void {
 		$this->settings_fields = array(
 			// Mapbox access token field - required for API authentication.
 			'access_token' => array(
@@ -197,7 +197,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The provider slug.
 	 */
-	public function get_slug():string {
+	public function get_slug(): string {
 		return 'mapbox';
 	}
 
@@ -208,7 +208,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The localized provider name.
 	 */
-	public function get_name():string {
+	public function get_name(): string {
 		return __( 'Matrix API by Mapbox', 'wcsdm' );
 	}
 
@@ -230,7 +230,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return Wcsdm_Calculate_Distance_Result The calculation result with distance or error.
 	 */
-	public function calculate_distance( Wcsdm_Location $destination, Wcsdm_Location $origin, Wcsdm_Shipping_Method $instance ):Wcsdm_Calculate_Distance_Result {
+	public function calculate_distance( Wcsdm_Location $destination, Wcsdm_Location $origin, Wcsdm_Shipping_Method $instance ): Wcsdm_Calculate_Distance_Result {
 		// Retrieve the Mapbox access token from saved shipping method options.
 		$access_token = $instance->get_option( $this->get_field_key( 'access_token' ) );
 
@@ -286,7 +286,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 		Wcsdm_Request_Params $request_params,
 		Wcsdm_Request_Headers $request_headers,
 		string $profile
-	):Wcsdm_Calculate_Distance_Result {
+	): Wcsdm_Calculate_Distance_Result {
 		// Construct the Mapbox Matrix API endpoint URL.
 		// Format: https://api.mapbox.com/directions-matrix/v1/{profile}/{coordinates}
 		// Coordinates are separated by semicolons: origin;destination.
@@ -339,7 +339,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The formatted coordinate string (e.g., '106.8456,-6.2088').
 	 */
-	private function format_location( Wcsdm_Location $location ):string {
+	private function format_location( Wcsdm_Location $location ): string {
 		// Return in Mapbox's required format: longitude,latitude (longitude first!).
 		// Note: This differs from many other APIs that use latitude,longitude order.
 		return $location->get_coordinates_longitude() . ',' . $location->get_coordinates_latitude();
@@ -363,7 +363,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return Wcsdm_Location The location with coordinates (geocoded or original).
 	 */
-	private function maybe_geocode_location( Wcsdm_Location $location, string $access_token ):Wcsdm_Location {
+	private function maybe_geocode_location( Wcsdm_Location $location, string $access_token ): Wcsdm_Location {
 		// Initialize variable to store the address string for geocoding.
 		$address_to_geocode = '';
 

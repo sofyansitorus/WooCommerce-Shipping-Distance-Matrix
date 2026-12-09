@@ -97,7 +97,7 @@ abstract class Wcsdm_API_Provider_Base implements Wcsdm_API_Provider_Interface {
 	 *
 	 * @throws InvalidArgumentException If an invalid context is provided.
 	 */
-	final public function get_settings_fields( string $context ):array {
+	final public function get_settings_fields( string $context ): array {
 		// Define allowed contexts for field retrieval.
 		$allowed_contexts = array( 'settings', 'calculation' );
 
@@ -134,7 +134,7 @@ abstract class Wcsdm_API_Provider_Base implements Wcsdm_API_Provider_Interface {
 	 * @param string $key The base field key to namespace.
 	 * @return string The namespaced field key with provider slug prefix.
 	 */
-	final public function get_field_key( string $key ):string {
+	final public function get_field_key( string $key ): string {
 		// Create the prefix using the provider's slug.
 		$prefix = $this->get_slug() . '_';
 
@@ -167,7 +167,7 @@ abstract class Wcsdm_API_Provider_Base implements Wcsdm_API_Provider_Interface {
 	 * @param array                 $initial_headers Optional associative array of initial headers to include.
 	 * @return Wcsdm_Request_Headers The populated request headers object.
 	 */
-	final public function populate_request_headers( Wcsdm_Shipping_Method $instance, string $context, array $initial_headers = array() ):Wcsdm_Request_Headers {
+	final public function populate_request_headers( Wcsdm_Shipping_Method $instance, string $context, array $initial_headers = array() ): Wcsdm_Request_Headers {
 		// Initialize an empty request headers object.
 		$request_headers = new Wcsdm_Request_Headers( $initial_headers );
 
@@ -241,7 +241,7 @@ abstract class Wcsdm_API_Provider_Base implements Wcsdm_API_Provider_Interface {
 	 *
 	 * @return Wcsdm_Request_Params The populated request parameters object.
 	 */
-	final public function populate_request_params( Wcsdm_Shipping_Method $instance, string $context, array $initial_params = array() ):Wcsdm_Request_Params {
+	final public function populate_request_params( Wcsdm_Shipping_Method $instance, string $context, array $initial_params = array() ): Wcsdm_Request_Params {
 		// Initialize an empty request parameters object.
 		$request_params = new Wcsdm_Request_Params( $initial_params );
 

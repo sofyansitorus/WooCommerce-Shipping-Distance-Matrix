@@ -64,7 +64,7 @@ class Wcsdm_Request_Headers {
 	 * @param string $key   The header key/name (e.g., 'Authorization', 'Content-Type').
 	 * @return void
 	 */
-	public function add_header( string $value, string $key ):void {
+	public function add_header( string $value, string $key ): void {
 		// Store the header value with the specified key.
 		$this->headers[ $key ] = $value;
 	}
@@ -80,7 +80,7 @@ class Wcsdm_Request_Headers {
 	 * @param string $key The header key/name to remove.
 	 * @return void
 	 */
-	public function remove_header( string $key ):void {
+	public function remove_header( string $key ): void {
 		unset( $this->headers[ $key ] );
 	}
 
@@ -92,7 +92,7 @@ class Wcsdm_Request_Headers {
 	 * @param string $key The header key/name to check.
 	 * @return bool True if the header exists, false otherwise.
 	 */
-	public function has_header( string $key ):bool {
+	public function has_header( string $key ): bool {
 		return isset( $this->headers[ $key ] );
 	}
 
@@ -107,7 +107,7 @@ class Wcsdm_Request_Headers {
 	 * @param string $key The header key/name to retrieve.
 	 * @return string|null The header value if found, null otherwise.
 	 */
-	public function get_header( string $key ):?string {
+	public function get_header( string $key ): ?string {
 		return $this->headers[ $key ] ?? null;
 	}
 
@@ -121,7 +121,7 @@ class Wcsdm_Request_Headers {
 	 *
 	 * @return array<string, string> Associative array of all headers.
 	 */
-	public function get_headers():array {
+	public function get_headers(): array {
 		return $this->headers;
 	}
 }

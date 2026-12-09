@@ -98,14 +98,14 @@ trait Wcsdm_Shipping_Method_Rule_Engine {
 	 *
 	 * @return bool True if all rules match, false if any rule fails or no rules are defined.
 	 */
-	private function is_rate_row_match_rules( array $rate_row, array $package, Wcsdm_Distance $distance ):bool {
+	private function is_rate_row_match_rules( array $rate_row, array $package, Wcsdm_Distance $distance ): bool {
 		if ( ! $this->rate_rules_fields ) {
 			$this->rate_rules_fields = array();
 
 			$rate_fields = $this->get_rates_fields( 'hidden' );
 
 			foreach ( $rate_fields as $field_key => $field ) {
-				$is_rule = ! ! ( $field['is_rule'] ?? false );
+				$is_rule = (bool) ( $field['is_rule'] ?? false );
 
 				if ( ! $is_rule ) {
 					continue;
@@ -152,7 +152,7 @@ trait Wcsdm_Shipping_Method_Rule_Engine {
 	 *
 	 * @return array|null The matched rate row configuration array, or null if no match found.
 	 */
-	private function get_rate_row_match_rules( Wcsdm_Distance $distance, array $package ):?array {
+	private function get_rate_row_match_rules( Wcsdm_Distance $distance, array $package ): ?array {
 		$pre = apply_filters( 'wcsdm_rate_row_match_rules_pre', null, $distance, $package, $this );
 
 		if ( is_array( $pre ) ) {

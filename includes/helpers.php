@@ -42,7 +42,7 @@ if ( ! function_exists( 'wcsdm_is_dev_env' ) ) :
 	 *
 	 * @return bool True if in development environment, false otherwise.
 	 */
-	function wcsdm_is_dev_env():bool {
+	function wcsdm_is_dev_env(): bool {
 		return 'development' === wp_get_environment_type();
 	}
 endif;
@@ -85,7 +85,7 @@ if ( ! function_exists( 'wcsdm_is_calc_shipping' ) ) :
 	 *
 	 * @return bool
 	 */
-	function wcsdm_is_calc_shipping():bool {
+	function wcsdm_is_calc_shipping(): bool {
 		$field  = 'woocommerce-shipping-calculator-nonce';
 		$action = 'woocommerce-shipping-calculator';
 
@@ -144,7 +144,7 @@ if ( ! function_exists( 'wcsdm_convert_file_path_to_class_name' ) ) :
 	 *                                    preferred capitalization (e.g., ['api' => 'API']). Default is ['api' => 'API'].
 	 * @return string The converted class name with underscores (e.g., 'Wcsdm_API_Provider').
 	 */
-	function wcsdm_convert_file_path_to_class_name( string $file_path, ?string $prefix = 'class', ?string $suffix = '.php', ?array $custom_mapping = null ):string {
+	function wcsdm_convert_file_path_to_class_name( string $file_path, ?string $prefix = 'class', ?string $suffix = '.php', ?array $custom_mapping = null ): string {
 		$file_basename = basename( $file_path, $suffix );
 		$parts         = explode( '-', $file_basename );
 
@@ -156,7 +156,7 @@ if ( ! function_exists( 'wcsdm_convert_file_path_to_class_name' ) ) :
 
 		$populated = array_reduce(
 			$parts,
-			function( $carry, $part ) use ( $custom_mapping, $prefix ) {
+			function ( $carry, $part ) use ( $custom_mapping, $prefix ) {
 				if ( $part === $prefix ) {
 					return $carry;
 				}
@@ -203,7 +203,7 @@ if ( ! function_exists( 'wcsdm_convert_class_name_to_file_name' ) ) :
 	 *                                    preferred lowercase form (e.g., ['API' => 'api']). Default is ['API' => 'api'].
 	 * @return string The converted file name with hyphens (e.g., 'class-wcsdm-api-provider.php').
 	 */
-	function wcsdm_convert_class_name_to_file_name( string $class_name, ?string $prefix = 'class', ?string $suffix = '.php', ?array $custom_mapping = null ):string {
+	function wcsdm_convert_class_name_to_file_name( string $class_name, ?string $prefix = 'class', ?string $suffix = '.php', ?array $custom_mapping = null ): string {
 		$parts = explode( '_', $class_name );
 
 		if ( null === $custom_mapping ) {
@@ -214,7 +214,7 @@ if ( ! function_exists( 'wcsdm_convert_class_name_to_file_name' ) ) :
 
 		$populated = array_reduce(
 			$parts,
-			function( $carry, $part ) use ( $custom_mapping ) {
+			function ( $carry, $part ) use ( $custom_mapping ) {
 				if ( isset( $custom_mapping[ $part ] ) ) {
 					$carry[] = $custom_mapping[ $part ];
 				} else {
@@ -247,7 +247,7 @@ if ( ! function_exists( 'wcsdm_validate_address_fields' ) ) :
 	 *               - 'required' (bool): Whether the field is required for validation
 	 *               Returns an empty array if WC_Checkout is not available.
 	 */
-	function wcsdm_validate_address_fields():array {
+	function wcsdm_validate_address_fields(): array {
 		$fields          = array();
 		$checkout_fields = WC_Checkout::instance()->get_checkout_fields( 'shipping' );
 		$allowed_fields  = wcsdm_include_address_fields();
@@ -299,7 +299,7 @@ if ( ! function_exists( 'wcsdm_validate_address' ) ) :
 	 * @return bool True if the address has enough comma-separated parts to satisfy all
 	 *              required fields, false otherwise.
 	 */
-	function wcsdm_validate_address( string $address ):bool {
+	function wcsdm_validate_address( string $address ): bool {
 		$address_parts   = explode( ',', $address );
 		$allowed_fields  = wcsdm_validate_address_fields();
 		$required_fields = array();
@@ -335,7 +335,7 @@ if ( ! function_exists( 'wcsdm_validate_address_array' ) ) :
 	 * @return bool True if all validations pass (only allowed fields present and all required fields
 	 *              have non-empty values), false otherwise.
 	 */
-	function wcsdm_validate_address_array( array $address_array ):bool {
+	function wcsdm_validate_address_array( array $address_array ): bool {
 		$allowed_fields = wcsdm_validate_address_fields();
 
 		foreach ( $address_array as $key => $value ) {
@@ -370,7 +370,7 @@ if ( ! function_exists( 'wcsdm_validate_coordinates' ) ) :
 	 * @param string $longitude The longitude value to validate (should be between -180 and 180 degrees).
 	 * @return bool True if both latitude and longitude are within valid ranges, false if either is invalid.
 	 */
-	function wcsdm_validate_coordinates( string $latitude, string $longitude ):bool {
+	function wcsdm_validate_coordinates( string $latitude, string $longitude ): bool {
 		return wcsdm_validate_latitude( $latitude ) && wcsdm_validate_longitude( $longitude );
 	}
 endif;
@@ -388,7 +388,7 @@ if ( ! function_exists( 'wcsdm_validate_latitude' ) ) :
 	 * @param string $latitude The latitude value to validate in decimal degrees.
 	 * @return bool True if latitude is between -90 and 90 degrees (inclusive), false otherwise.
 	 */
-	function wcsdm_validate_latitude( string $latitude ):bool {
+	function wcsdm_validate_latitude( string $latitude ): bool {
 		return is_numeric( $latitude ) && ( (float) $latitude >= -90 && (float) $latitude <= 90 );
 	}
 endif;
@@ -406,7 +406,7 @@ if ( ! function_exists( 'wcsdm_validate_longitude' ) ) :
 	 * @param string $longitude The longitude value to validate in decimal degrees.
 	 * @return bool True if longitude is between -180 and 180 degrees (inclusive), false otherwise.
 	 */
-	function wcsdm_validate_longitude( string $longitude ):bool {
+	function wcsdm_validate_longitude( string $longitude ): bool {
 		return is_numeric( $longitude ) && ( (float) $longitude >= -180 && (float) $longitude <= 180 );
 	}
 endif;
@@ -430,7 +430,7 @@ if ( ! function_exists( 'wcsdm_validate_option_required' ) ) :
 	 *                   is empty (empty string after trim) or null. The exception message includes
 	 *                   the field title for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_required( ?string $value, array $field ):void {
+	function wcsdm_validate_option_required( ?string $value, array $field ): void {
 		$is_required = $field['is_required'] ?? false;
 
 		if ( $is_required && wcsdm_is_empty_string( $value ) ) {
@@ -459,7 +459,7 @@ if ( ! function_exists( 'wcsdm_validate_option_required_array' ) ) :
 	 *                   is empty (evaluates to true with empty()). The exception message includes
 	 *                   the field title for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_required_array( $value, array $field ):void {
+	function wcsdm_validate_option_required_array( $value, array $field ): void {
 		$is_required = $field['is_required'] ?? false;
 
 		if ( $is_required && empty( $value ) ) {
@@ -488,7 +488,7 @@ if ( ! function_exists( 'wcsdm_validate_option_min' ) ) :
 	 *                   $field['custom_attributes']['min']. The exception message includes
 	 *                   the field title and minimum value for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_min( $value, array $field ):void {
+	function wcsdm_validate_option_min( $value, array $field ): void {
 		if ( ! strlen( $value ) ) {
 			return;
 		}
@@ -521,7 +521,7 @@ if ( ! function_exists( 'wcsdm_validate_option_max' ) ) :
 	 *                   $field['custom_attributes']['max']. The exception message includes
 	 *                   the field title and maximum value for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_max( $value, array $field ):void {
+	function wcsdm_validate_option_max( $value, array $field ): void {
 		if ( ! strlen( $value ) ) {
 			return;
 		}
@@ -556,7 +556,7 @@ if ( ! function_exists( 'wcsdm_validate_option_step' ) ) :
 	 *                   defined in $field['custom_attributes']['step']. The exception message includes
 	 *                   the field title and step value for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_step( $value, array $field ):void {
+	function wcsdm_validate_option_step( $value, array $field ): void {
 		if ( ! strlen( $value ) ) {
 			return;
 		}
@@ -604,7 +604,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_latitude' ) ) :
 	 *                   range (-90 to 90 degrees). The exception message includes the field
 	 *                   title for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_type_latitude( $value, array $field ):void {
+	function wcsdm_validate_option_type_latitude( $value, array $field ): void {
 		if ( ! strlen( $value ) ) {
 			return;
 		}
@@ -634,7 +634,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_longitude' ) ) :
 	 *                   range (-180 to 180 degrees). The exception message includes the field
 	 *                   title for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_type_longitude( $value, array $field ):void {
+	function wcsdm_validate_option_type_longitude( $value, array $field ): void {
 		if ( ! strlen( $value ) ) {
 			return;
 		}
@@ -667,7 +667,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_multiselect' ) ) :
 	 *                   in the field's options array. The exception message includes the field
 	 *                   title for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_type_multiselect( $value, array $field ):void {
+	function wcsdm_validate_option_type_multiselect( $value, array $field ): void {
 		if ( $value ) {
 			if ( ! is_array( $value ) ) {
 				// translators: %s is the field title.
@@ -703,7 +703,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_select' ) ) :
 	 * @throws Exception When the selected value is not found as a key in the field's options array.
 	 *                   The exception message includes the field title for user-friendly error reporting.
 	 */
-	function wcsdm_validate_option_type_select( $value, array $field ):void {
+	function wcsdm_validate_option_type_select( $value, array $field ): void {
 		if ( ! strlen( $value ) ) {
 			return;
 		}
@@ -734,7 +734,7 @@ if ( ! function_exists( 'wcsdm_validate_option' ) ) :
 	 * @return WP_Error|null Returns WP_Error object with error code 'wcsdm_field_validation_error_{$key}'
 	 *                       and error message if validation fails, null if validation passes.
 	 */
-	function wcsdm_validate_option( $value, array $field, string $key, Wcsdm_Shipping_Method $instance ):?WP_Error {
+	function wcsdm_validate_option( $value, array $field, string $key, Wcsdm_Shipping_Method $instance ): ?WP_Error {
 		try {
 			switch ( $instance->get_field_type( $field ) ) {
 				case 'multiselect':
@@ -814,7 +814,7 @@ if ( ! function_exists( 'wcsdm_str_starts_with' ) ) :
 	 * @return bool True if the haystack starts with the needle, false otherwise.
 	 *              Returns true if the needle is an empty string.
 	 */
-	function wcsdm_str_starts_with( string $haystack, string $needle ):bool {
+	function wcsdm_str_starts_with( string $haystack, string $needle ): bool {
 		if ( function_exists( 'str_starts_with' ) ) {
 			return str_starts_with( $haystack, $needle );
 		}
@@ -844,7 +844,7 @@ if ( ! function_exists( 'wcsdm_str_ends_with' ) ) :
 	 * @return bool True if the haystack ends with the needle, false otherwise.
 	 *              Returns true if the needle is an empty string.
 	 */
-	function wcsdm_str_ends_with( string $haystack, string $needle ):bool {
+	function wcsdm_str_ends_with( string $haystack, string $needle ): bool {
 		if ( function_exists( 'str_ends_with' ) ) {
 			return str_ends_with( $haystack, $needle );
 		}
@@ -879,7 +879,7 @@ if ( ! function_exists( 'wcsdm_mask_string' ) ) :
 	 *                '***' represents masked middle characters, and 'xyz' is the end. Short strings
 	 *                are fully masked (e.g., '******').
 	 */
-	function wcsdm_mask_string( $string, string $mask_char = '*', int $show_start = 3, int $show_end = 3 ):string {
+	function wcsdm_mask_string( $string, string $mask_char = '*', int $show_start = 3, int $show_end = 3 ): string {
 		$string          = (string) $string;
 		$length          = mb_strlen( $string );
 		$mask_all_length = $show_start + $show_end + 4;
@@ -949,7 +949,7 @@ if ( ! function_exists( 'wcsdm_array_has' ) ) :
 	 *                     Example: ['key1', 'key2', 'key3'] checks for $array['key1']['key2']['key3'].
 	 * @return bool True if the complete path exists in the array, false otherwise.
 	 */
-	function wcsdm_array_has( array $array, array $path ):bool {
+	function wcsdm_array_has( array $array, array $path ): bool {
 		if ( ! $path ) {
 			return false;
 		}
@@ -1045,7 +1045,7 @@ if ( ! function_exists( 'wcsdm_array_set' ) ) :
 	 * @return array A new array with the value set at the specified path. Intermediate arrays
 	 *               are created automatically if they don't exist.
 	 */
-	function wcsdm_array_set( array $array, array $segments, $value ):array {
+	function wcsdm_array_set( array $array, array $segments, $value ): array {
 		if ( ! $segments ) {
 			return $array; // no-op, keep immutable contract.
 		}
@@ -1144,7 +1144,7 @@ if ( ! function_exists( 'wcsdm_format_address_array' ) ) :
 	 *                             Example keys: 'address_1', 'address_2', 'city', 'state', 'postcode', 'country'.
 	 * @return string The formatted address string.
 	 */
-	function wcsdm_format_address_array( array $address_array ):string {
+	function wcsdm_format_address_array( array $address_array ): string {
 		return WC()->countries->get_formatted_address( $address_array, ', ' );
 	}
 endif;
@@ -1161,7 +1161,7 @@ if ( ! function_exists( 'wcsdm_is_empty_string' ) ) :
 	 * @param string|null $value The value to check.
 	 * @return bool True if the value is null or an empty/whitespace-only string, false otherwise.
 	 */
-	function wcsdm_is_empty_string( ?string $value ):bool {
+	function wcsdm_is_empty_string( ?string $value ): bool {
 		return ! strlen( trim( $value ) ) || is_null( $value );
 	}
 endif;

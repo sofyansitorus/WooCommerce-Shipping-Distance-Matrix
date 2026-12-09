@@ -188,7 +188,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @param Wcsdm_Request_Dispatcher $dispatcher Request dispatcher with API context for debugging.
 	 * @return Wcsdm_Calculate_Distance_Result A new result instance representing the successful calculation.
 	 */
-	public static function distance( Wcsdm_Distance $distance, Wcsdm_Request_Dispatcher $dispatcher ):Wcsdm_Calculate_Distance_Result {
+	public static function distance( Wcsdm_Distance $distance, Wcsdm_Request_Dispatcher $dispatcher ): Wcsdm_Calculate_Distance_Result {
 		// Create new instance using private constructor.
 		$result = new self( $dispatcher );
 
@@ -248,7 +248,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @param Wcsdm_Request_Dispatcher $dispatcher    Request dispatcher with API context for debugging.
 	 * @return Wcsdm_Calculate_Distance_Result A new result instance representing the error condition.
 	 */
-	public static function error( string $error_message, Wcsdm_Request_Dispatcher $dispatcher ):Wcsdm_Calculate_Distance_Result {
+	public static function error( string $error_message, Wcsdm_Request_Dispatcher $dispatcher ): Wcsdm_Calculate_Distance_Result {
 		// Create new instance using private constructor.
 		$result = new self( $dispatcher );
 
@@ -306,7 +306,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @since  3.0
 	 * @return bool True if this represents an error condition, false if calculation succeeded.
 	 */
-	public function is_error():bool {
+	public function is_error(): bool {
 		return $this->is_error;
 	}
 
@@ -352,7 +352,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @since  3.0
 	 * @return string Human-readable error message describing the calculation failure.
 	 */
-	public function get_error():string {
+	public function get_error(): string {
 		return $this->error;
 	}
 
@@ -383,7 +383,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @since  3.0
 	 * @return Wcsdm_Distance Distance object containing the calculated distance in various units.
 	 */
-	public function get_distance():Wcsdm_Distance {
+	public function get_distance(): Wcsdm_Distance {
 		return $this->distance;
 	}
 
@@ -434,7 +434,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @since 3.0
 	 * @return Wcsdm_Request_Dispatcher The request dispatcher instance with full request/response context.
 	 */
-	public function get_dispatcher():Wcsdm_Request_Dispatcher {
+	public function get_dispatcher(): Wcsdm_Request_Dispatcher {
 		return $this->dispatcher;
 	}
 
@@ -472,8 +472,7 @@ class Wcsdm_Calculate_Distance_Result {
 	 * @since  3.0
 	 * @return array Associative array of all object properties with their current values.
 	 */
-	public function to_array():array {
+	public function to_array(): array {
 		return get_object_vars( $this );
 	}
-
 }

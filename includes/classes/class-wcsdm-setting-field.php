@@ -194,7 +194,7 @@ class Wcsdm_Setting_Field {
 	 *
 	 * @return string The field's unique key identifier.
 	 */
-	public function get_key():string {
+	public function get_key(): string {
 		return $this->key;
 	}
 
@@ -213,7 +213,7 @@ class Wcsdm_Setting_Field {
 	 *
 	 * @return array Base field settings without rate_field configuration.
 	 */
-	public function get_settings():array {
+	public function get_settings(): array {
 		$settings = $this->settings;
 
 		// Remove rate_field configuration to return only base settings.

@@ -211,7 +211,7 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The provider slug 'distancematrix'.
 	 */
-	public function get_slug():string {
+	public function get_slug(): string {
 		return 'distancematrix';
 	}
 
@@ -232,7 +232,7 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 	 *
 	 * @return string The localized provider display name 'Distance Matrix API by DistanceMatrix.ai'.
 	 */
-	public function get_name():string {
+	public function get_name(): string {
 		return __( 'Distance Matrix API by DistanceMatrix.ai', 'wcsdm' );
 	}
 
@@ -503,7 +503,7 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 	 * @uses   Wcsdm_Location::get_coordinates_longitude() To get the longitude.
 	 * @uses   wcsdm_format_address_array() For locale-aware address array formatting.
 	 */
-	private function format_location( Wcsdm_Location $location ):string {
+	private function format_location( Wcsdm_Location $location ): string {
 		// Format location based on type: address, address_array, or coordinates.
 		switch ( $location->get_location_type() ) {
 			// Simple address string format - used when location is provided as a single string.

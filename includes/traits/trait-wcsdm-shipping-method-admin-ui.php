@@ -432,7 +432,7 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 	 *
 	 * @return string The formatted display value for the field.
 	 */
-	private function get_rate_row_dummy_value( $key, $data, $rate = array() ):string {
+	private function get_rate_row_dummy_value( $key, $data, $rate = array() ): string {
 		$data = wp_parse_args(
 			$this->populate_field( $key, $data ),
 			array(
@@ -482,7 +482,7 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 	 *
 	 * @return string The formatted error message with group context, or original message if no group found.
 	 */
-	public function format_error_message( string $error_message, array $field ):string {
+	public function format_error_message( string $error_message, array $field ): string {
 		$field_group = $this->fields_group_factory->get_item( $field['group'] ?? '' );
 
 		if ( $field_group ) {
@@ -761,7 +761,7 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 	 *
 	 * @return array Array of rate objects, each containing all field values for that rate.
 	 */
-	public function get_table_rates_form_post_data( array $post_data, string $key ):array {
+	public function get_table_rates_form_post_data( array $post_data, string $key ): array {
 		$post_data_key = $this->get_field_key( $key );
 		$rate_fields   = $this->get_rates_fields( 'hidden' );
 		$rates         = array();

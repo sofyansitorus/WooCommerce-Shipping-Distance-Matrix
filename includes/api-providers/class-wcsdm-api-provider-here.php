@@ -88,7 +88,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	 *
 	 * @return void
 	 */
-	private function init_settings_fields():void {
+	private function init_settings_fields(): void {
 		$this->settings_fields = array(
 			// HERE API key field - required for all API authentication.
 			'api_key'        => array(
@@ -137,7 +137,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 				'select_buttons'               => true,
 				'documentation'                => 'https://www.here.com/docs/bundle/routing-api-developer-guide-v8/page/tutorials/avoid.html',
 				'api_request_params_key'       => 'avoid[features]',
-				'api_request_params_sanitizer' => function( $selected_options ):?string {
+				'api_request_params_sanitizer' => function ( $selected_options ): ?string {
 					if ( $selected_options ) {
 						return implode( ',', $selected_options );
 					}
@@ -220,7 +220,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	 *
 	 * @return string The provider slug.
 	 */
-	public function get_slug():string {
+	public function get_slug(): string {
 		return 'here';
 	}
 
@@ -231,7 +231,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	 *
 	 * @return string The localized provider name.
 	 */
-	public function get_name():string {
+	public function get_name(): string {
 		return __( 'Routing API by HERE', 'wcsdm' );
 	}
 
@@ -252,7 +252,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	 *
 	 * @return Wcsdm_Calculate_Distance_Result The calculation result with distance or error.
 	 */
-	public function calculate_distance( Wcsdm_Location $destination, Wcsdm_Location $origin, Wcsdm_Shipping_Method $instance ):Wcsdm_Calculate_Distance_Result {
+	public function calculate_distance( Wcsdm_Location $destination, Wcsdm_Location $origin, Wcsdm_Shipping_Method $instance ): Wcsdm_Calculate_Distance_Result {
 		// Retrieve the HERE API key from saved options (needed for geocoding).
 		$api_key = $instance->get_option( $this->get_field_key( 'api_key' ) );
 
@@ -294,7 +294,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	private function dispatch_request(
 		Wcsdm_Request_Params $request_params,
 		Wcsdm_Request_Headers $request_headers
-	):Wcsdm_Calculate_Distance_Result {
+	): Wcsdm_Calculate_Distance_Result {
 		// Create and configure the request dispatcher.
 		$dispatcher = Wcsdm_Request_Dispatcher::get(
 			'https://router.hereapi.com/v8/routes',
@@ -361,7 +361,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	 *
 	 * @return string The formatted coordinate string (e.g., '-6.2088,106.8456').
 	 */
-	private function format_location( Wcsdm_Location $location ):string {
+	private function format_location( Wcsdm_Location $location ): string {
 		return $location->get_coordinates_latitude() . ',' . $location->get_coordinates_longitude();
 	}
 
@@ -383,7 +383,7 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 	 *
 	 * @return Wcsdm_Location The location with coordinates (geocoded or original).
 	 */
-	private function maybe_geocode_location( Wcsdm_Location $location, string $api_key ):Wcsdm_Location {
+	private function maybe_geocode_location( Wcsdm_Location $location, string $api_key ): Wcsdm_Location {
 		// Initialize variable to store the address string for geocoding.
 		$address_to_geocode = '';
 

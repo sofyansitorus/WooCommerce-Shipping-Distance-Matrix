@@ -86,7 +86,7 @@ class Wcsdm_Fields_Group {
 	 * @since 3.0
 	 * @return string The unique identifier for the field group.
 	 */
-	public function get_slug():string {
+	public function get_slug(): string {
 		return $this->slug;
 	}
 
@@ -98,7 +98,7 @@ class Wcsdm_Fields_Group {
 	 * @since 3.0
 	 * @return array The field group configuration data.
 	 */
-	public function get_data():array {
+	public function get_data(): array {
 		return $this->data;
 	}
 
@@ -176,7 +176,7 @@ class Wcsdm_Fields_Group {
 	 * @since 3.0
 	 * @return array<string, Wcsdm_Setting_Field> Associative array of field objects indexed by field key.
 	 */
-	public function get_fields():array {
+	public function get_fields(): array {
 		// Return empty array if there are no fields.
 		if ( empty( $this->fields ) ) {
 			return array();

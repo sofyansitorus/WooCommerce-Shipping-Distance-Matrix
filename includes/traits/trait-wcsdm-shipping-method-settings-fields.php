@@ -114,7 +114,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		// This converts field objects to arrays that WooCommerce can render.
 		$form_fields = array_reduce(
 			$fields_group,
-			function( $carry, $group ) {
+			function ( $carry, $group ) {
 				if ( $group instanceof Wcsdm_Fields_Group ) {
 					foreach ( $group->get_fields() as $key => $field ) {
 						if ( $field instanceof Wcsdm_Setting_Field ) {
@@ -196,7 +196,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		// This creates a flat array of all available rate fields.
 		$rate_fields_merged = array_reduce(
 			$fields_group,
-			function( $carry, $group ) {
+			function ( $carry, $group ) {
 				return array_merge( $carry, $group->get_fields() );
 			},
 			array()
@@ -286,7 +286,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The general settings fields group instance.
 	 */
-	public function get_fields_group_general():Wcsdm_Fields_Group {
+	public function get_fields_group_general(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_general ) ) {
 			return $this->fields_group_general;
 		}
@@ -394,7 +394,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The API provider settings fields group instance.
 	 */
-	public function get_fields_group_api_provider():Wcsdm_Fields_Group {
+	public function get_fields_group_api_provider(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_api_provider ) ) {
 			return $this->fields_group_api_provider;
 		}
@@ -498,7 +498,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The store location settings fields group instance.
 	 */
-	public function get_fields_group_store_location():Wcsdm_Fields_Group {
+	public function get_fields_group_store_location(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_store_location ) ) {
 			return $this->fields_group_store_location;
 		}
@@ -561,7 +561,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		 *
 		 * @return Wcsdm_Fields_Group The checkout fields settings fields group instance.
 		 */
-	public function get_fields_group_checkout_fields():Wcsdm_Fields_Group {
+	public function get_fields_group_checkout_fields(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_checkout_fields ) ) {
 			return $this->fields_group_checkout_fields;
 		}
@@ -649,7 +649,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The total cost calculation settings fields group instance.
 	 */
-	public function get_fields_group_total_cost():Wcsdm_Fields_Group {
+	public function get_fields_group_total_cost(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_total_cost ) ) {
 			return $this->fields_group_total_cost;
 		}
@@ -911,7 +911,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The table rates settings fields group instance.
 	 */
-	public function get_fields_group_table_rates():Wcsdm_Fields_Group {
+	public function get_fields_group_table_rates(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_table_rates ) ) {
 			return $this->fields_group_table_rates;
 		}
@@ -959,7 +959,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The shipping rules settings fields group instance.
 	 */
-	public function get_fields_group_shipping_rules():Wcsdm_Fields_Group {
+	public function get_fields_group_shipping_rules(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_shipping_rules ) ) {
 			return $this->fields_group_shipping_rules;
 		}
@@ -993,7 +993,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'is_persistent'     => true,
 				'is_required'       => true,
 				'is_rule'           => true,
-				'rule_callback'     => function( array $rate_row, array $package, Wcsdm_Distance $distance ):bool {
+				'rule_callback'     => function ( array $rate_row, array $package, Wcsdm_Distance $distance ): bool {
 					$distance_in_unit = $distance->in_unit( $this->get_option( 'distance_unit', 'km' ) );
 					$max_distance     = $rate_row['max_distance'] ?? 0;
 
@@ -1017,7 +1017,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 
 				// Rate field settings.
 				'is_rule'           => true,
-				'rule_callback'     => function( array $rate_row ):bool {
+				'rule_callback'     => function ( array $rate_row ): bool {
 					$min_order_amount = $rate_row['min_order_amount'] ?? 0;
 
 					if ( $min_order_amount ) {
@@ -1044,7 +1044,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 
 				// Rate field settings.
 				'is_rule'           => true,
-				'rule_callback'     => function( array $rate_row ):bool {
+				'rule_callback'     => function ( array $rate_row ): bool {
 					$max_order_amount = $rate_row['max_order_amount'] ?? 0;
 
 					if ( $max_order_amount ) {
@@ -1072,7 +1072,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 
 				// Rate field settings.
 				'is_rule'           => true,
-				'rule_callback'     => function( array $rate_row ):bool {
+				'rule_callback'     => function ( array $rate_row ): bool {
 					$min_order_quantity = $rate_row['min_order_quantity'] ?? 0;
 
 					if ( $min_order_quantity ) {
@@ -1099,7 +1099,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 
 				// Rate field settings.
 				'is_rule'           => true,
-				'rule_callback'     => function( array $rate_row ):bool {
+				'rule_callback'     => function ( array $rate_row ): bool {
 					$max_order_quantity = $rate_row['max_order_quantity'] ?? 0;
 
 					if ( $max_order_quantity ) {
@@ -1136,7 +1136,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The rates per distance unit settings fields group instance.
 	 */
-	public function get_fields_group_rates():Wcsdm_Fields_Group {
+	public function get_fields_group_rates(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_rates ) ) {
 			return $this->fields_group_rates;
 		}
@@ -1199,7 +1199,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 	 *
 	 * @return Wcsdm_Fields_Group The rates per shipping class settings fields group instance.
 	 */
-	public function get_fields_group_per_shipping_class_rates():Wcsdm_Fields_Group {
+	public function get_fields_group_per_shipping_class_rates(): Wcsdm_Fields_Group {
 		if ( ! empty( $this->fields_group_per_shipping_class_rates ) ) {
 			return $this->fields_group_per_shipping_class_rates;
 		}

@@ -347,7 +347,7 @@ class Wcsdm_Request_Dispatcher {
 	 *
 	 * @return bool True if request failed with WP_Error, false otherwise.
 	 */
-	public function is_error() : bool {
+	public function is_error(): bool {
 		return is_wp_error( $this->response );
 	}
 
@@ -369,7 +369,7 @@ class Wcsdm_Request_Dispatcher {
 	 *
 	 * @return int|null Response code as integer or null if not available.
 	 */
-	public function get_response_code():?int {
+	public function get_response_code(): ?int {
 		if ( is_numeric( $this->response_code ) ) {
 			return (int) $this->response_code;
 		}
@@ -454,7 +454,7 @@ class Wcsdm_Request_Dispatcher {
 	 *     }
 	 * }
 	 */
-	public function to_array():array {
+	public function to_array(): array {
 		// Compile request information.
 		$request = array(
 			'method'  => $this->request_method,

@@ -91,7 +91,7 @@ class Wcsdm_Fields_Group_Factory {
 	 *                                           keyed by their slugs. Only groups with
 	 *                                           fields are included.
 	 */
-	public function get_items( ?array $slugs = null ):array {
+	public function get_items( ?array $slugs = null ): array {
 		// Filter by specific slugs if provided.
 		if ( $slugs ) {
 			$items = array();
@@ -138,7 +138,7 @@ class Wcsdm_Fields_Group_Factory {
 	 * @return Wcsdm_Fields_Group|null The field group instance if found in the registry,
 	 *                                 or null if no field group exists with the given slug.
 	 */
-	public function get_item( $slug ):?Wcsdm_Fields_Group {
+	public function get_item( $slug ): ?Wcsdm_Fields_Group {
 		// Return the field group if it exists, or null if not found.
 		return $this->items[ $slug ] ?? null;
 	}

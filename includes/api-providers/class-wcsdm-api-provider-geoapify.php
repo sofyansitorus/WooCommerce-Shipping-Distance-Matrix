@@ -124,7 +124,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 				'select_buttons'               => true,
 				'documentation'                => 'https://apidocs.geoapify.com/docs/routing/#api',
 				'api_request_params_key'       => 'avoid',
-				'api_request_params_sanitizer' => function( $selected_options ):?string {
+				'api_request_params_sanitizer' => function ( $selected_options ): ?string {
 					if ( $selected_options ) {
 						return implode( '|', $selected_options );
 					}
@@ -201,7 +201,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 	 *
 	 * @return string The provider slug: 'geoapify'.
 	 */
-	public function get_slug():string {
+	public function get_slug(): string {
 		return 'geoapify';
 	}
 
@@ -210,7 +210,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 	 *
 	 * @return string The provider name.
 	 */
-	public function get_name():string {
+	public function get_name(): string {
 		return __( 'Routing API by Geoapify', 'wcsdm' );
 	}
 
@@ -226,7 +226,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 		Wcsdm_Location $destination,
 		Wcsdm_Location $origin,
 		Wcsdm_Shipping_Method $instance
-	):Wcsdm_Calculate_Distance_Result {
+	): Wcsdm_Calculate_Distance_Result {
 		// Retrieve the API key from settings.
 		$api_key = $instance->get_option( $this->get_field_key( 'api_key' ) );
 
@@ -270,7 +270,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 	private function dispatch_request(
 		Wcsdm_Request_Params $request_params,
 		Wcsdm_Request_Headers $request_headers
-	):Wcsdm_Calculate_Distance_Result {
+	): Wcsdm_Calculate_Distance_Result {
 		// Create and configure the request dispatcher with endpoint, query params, and headers.
 		$dispatcher = Wcsdm_Request_Dispatcher::get(
 			'https://api.geoapify.com/v1/routing',
@@ -323,7 +323,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 	 *
 	 * @return Wcsdm_Location The location with coordinates (geocoded or original).
 	 */
-	private function maybe_geocode_location( Wcsdm_Location $location, string $api_key ):Wcsdm_Location {
+	private function maybe_geocode_location( Wcsdm_Location $location, string $api_key ): Wcsdm_Location {
 		// Initialize variable to store the address string for geocoding.
 		$address_to_geocode = '';
 
@@ -389,7 +389,7 @@ class Wcsdm_API_Provider_Geoapify extends Wcsdm_API_Provider_Base implements Wcs
 	 * @param Wcsdm_Location $destination Destination location.
 	 * @return string Waypoints string formatted as "latitude,longitude|latitude,longitude".
 	 */
-	private function format_waypoints( Wcsdm_Location $origin, Wcsdm_Location $destination ):string {
+	private function format_waypoints( Wcsdm_Location $origin, Wcsdm_Location $destination ): string {
 		$waypoints = sprintf(
 			'%1$s,%2$s|%3$s,%4$s',
 			$origin->get_coordinates_latitude(),

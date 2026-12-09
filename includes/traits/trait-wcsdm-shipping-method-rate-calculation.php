@@ -52,7 +52,7 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 	 *
 	 * @return string The calculated shipping cost after all adjustments and limits applied.
 	 */
-	private function get_rate_cost_by_rate_row( array $rate_row_match, Wcsdm_Distance $distance, array $package ):string {
+	private function get_rate_cost_by_rate_row( array $rate_row_match, Wcsdm_Distance $distance, array $package ): string {
 		// Hold costs data for flat total_cost_type.
 		$flat = array();
 
@@ -227,7 +227,7 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 	 *
 	 * @return string The formatted shipping rate label, optionally including distance information.
 	 */
-	private function get_rate_label_by_rate_row( array $rate_row_match, Wcsdm_Distance $distance ):string {
+	private function get_rate_label_by_rate_row( array $rate_row_match, Wcsdm_Distance $distance ): string {
 		$label = $this->get_rate_row_value( 'title', $rate_row_match, '' );
 
 		if ( ! strlen( $label ) ) {
