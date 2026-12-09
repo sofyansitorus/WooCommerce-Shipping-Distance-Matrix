@@ -197,7 +197,7 @@ class Wcsdm_API_Providers {
 	public function register_provider( Wcsdm_API_Provider_Base $provider ): void {
 		// Prevent duplicate registrations by checking if slug already exists.
 		if ( isset( $this->providers[ $provider->get_slug() ] ) ) {
-			throw new Exception( sprintf( 'Duplicate API provider slug detected: %s', $provider->get_slug() ) );
+			throw new Exception( sprintf( 'Duplicate API provider slug detected: %s', esc_html( $provider->get_slug() ) ) );
 		}
 
 		// Prevent modifications after initial registration is complete.

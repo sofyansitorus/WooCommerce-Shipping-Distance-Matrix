@@ -933,10 +933,10 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 	 * @since 2.0.7
 	 * @param string $key Rate field key.
 	 * @param array  $rate Rate row data.
-	 * @param string $default Default rate field value.
+	 * @param string $default_value Default rate field value.
 	 */
-	private function get_rate_field_value( $key, $rate, $default = '' ) {
-		$value = isset( $rate[ $key ] ) ? $rate[ $key ] : $default;
+	private function get_rate_field_value( $key, $rate, $default_value = '' ) {
+		$value = isset( $rate[ $key ] ) ? $rate[ $key ] : $default_value;
 
 		if ( 0 === strpos( $key, 'rate_class_' ) && isset( $rate['cost_type'] ) && 'fixed' === $rate['cost_type'] ) {
 			$value = 0;

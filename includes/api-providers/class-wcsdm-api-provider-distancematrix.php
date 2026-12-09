@@ -186,9 +186,9 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 			$instance->maybe_write_log( 'error', $result->get_error(), $result->get_dispatcher()->to_array() );
 
 			if ( $instance->is_log_enabled() ) {
-				throw new Exception( trim( $result->get_error(), '.' ) . ' » ' . __( 'Check the log for more details.', 'wcsdm' ) );
+				throw new Exception( esc_html( trim( $result->get_error(), '.' ) ) . ' » ' . esc_html__( 'Check the log for more details.', 'wcsdm' ) );
 			} else {
-				throw new Exception( $result->get_error() );
+				throw new Exception( esc_html( $result->get_error() ) );
 			}
 		}
 	}

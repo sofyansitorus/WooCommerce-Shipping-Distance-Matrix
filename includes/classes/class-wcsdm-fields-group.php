@@ -110,11 +110,11 @@ class Wcsdm_Fields_Group {
 	 *
 	 * @since 3.0
 	 * @param string $key     The key of the data item to retrieve.
-	 * @param mixed  $default The default value to return if the key doesn't exist. Default null.
+	 * @param mixed  $default_value The default value to return if the key doesn't exist. Default null.
 	 * @return mixed The value of the data item or the default value if not found.
 	 */
-	public function get_data_item( string $key, $default = null ) {
-		return isset( $this->data[ $key ] ) ? $this->data[ $key ] : $default;
+	public function get_data_item( string $key, $default_value = null ) {
+		return isset( $this->data[ $key ] ) ? $this->data[ $key ] : $default_value;
 	}
 
 	/**
@@ -137,7 +137,7 @@ class Wcsdm_Fields_Group {
 			throw new Exception(
 				sprintf(
 					'Field key "%s" conflicts with the group slug. Field keys must be unique and different from the group slug.',
-					$key
+					esc_html( $key )
 				)
 			);
 		}
@@ -149,7 +149,7 @@ class Wcsdm_Fields_Group {
 			throw new Exception(
 				sprintf(
 					'Field type "%s" should be declared as group.',
-					$field_type
+					esc_html( $field_type )
 				)
 			);
 		}

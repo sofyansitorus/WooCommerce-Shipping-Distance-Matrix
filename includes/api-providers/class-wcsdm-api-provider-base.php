@@ -103,7 +103,7 @@ abstract class Wcsdm_API_Provider_Base implements Wcsdm_API_Provider_Interface {
 
 		// Validate that the provided context is supported.
 		if ( ! in_array( $context, $allowed_contexts, true ) ) {
-			throw new InvalidArgumentException( 'Invalid context provided: ' . $context );
+			throw new InvalidArgumentException( 'Invalid context provided: ' . esc_html( $context ) );
 		}
 
 		/**

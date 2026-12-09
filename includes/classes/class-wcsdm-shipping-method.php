@@ -362,15 +362,15 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	 * @since 3.0
 	 *
 	 * @param string $key     The field key (without the method prefix).
-	 * @param mixed  $default Optional. The default value to return if key not found. Default null.
+	 * @param mixed  $default_value Optional. The default value to return if key not found. Default null.
 	 *
 	 * @return mixed The value from POST data or the default value.
 	 */
-	public function get_post_data_value( string $key, $default = null ) {
+	public function get_post_data_value( string $key, $default_value = null ) {
 		$post_data = $this->get_post_data();
 		$field_key = $this->get_field_key( $key );
 
-		return $post_data[ $field_key ] ?? $default;
+		return $post_data[ $field_key ] ?? $default_value;
 	}
 
 	/**

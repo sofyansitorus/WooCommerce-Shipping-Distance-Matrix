@@ -53,26 +53,26 @@ if ( ! function_exists( 'wcsdm_autoload' ) ) :
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $class Class name.
+	 * @param string $class_name Class name.
 	 *
 	 * @return void
 	 */
-	function wcsdm_autoload( $class ) {
-		$class = strtolower( $class );
+	function wcsdm_autoload( $class_name ) {
+		$class_name = strtolower( $class_name );
 
-		if ( false === strpos( $class, 'wcsdm' ) ) {
+		if ( false === strpos( $class_name, 'wcsdm' ) ) {
 			return;
 		}
 
 		// Exclude legacy classes.
-		if ( false !== strpos( $class, 'wcsdm_legacy_' ) ) {
+		if ( false !== strpos( $class_name, 'wcsdm_legacy_' ) ) {
 			return;
 		}
 
-		if ( strpos( $class, 'wcsdm_api_provider_' ) === 0 ) {
-			require_once WCSDM_PATH . 'includes/api-providers/' . wcsdm_convert_class_name_to_file_name( $class );
+		if ( strpos( $class_name, 'wcsdm_api_provider_' ) === 0 ) {
+			require_once WCSDM_PATH . 'includes/api-providers/' . wcsdm_convert_class_name_to_file_name( $class_name );
 		} else {
-			require_once WCSDM_PATH . 'includes/classes/' . wcsdm_convert_class_name_to_file_name( $class );
+			require_once WCSDM_PATH . 'includes/classes/' . wcsdm_convert_class_name_to_file_name( $class_name );
 		}
 	}
 endif;
@@ -435,7 +435,7 @@ if ( ! function_exists( 'wcsdm_validate_option_required' ) ) :
 
 		if ( $is_required && wcsdm_is_empty_string( $value ) ) {
 			// translators: %s is the field title.
-			throw new Exception( wp_sprintf( __( '%s field is required', 'wcsdm' ), $field['title'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%s field is required', 'wcsdm' ), $field['title'] ) ) );
 		}
 	}
 endif;
@@ -464,7 +464,7 @@ if ( ! function_exists( 'wcsdm_validate_option_required_array' ) ) :
 
 		if ( $is_required && empty( $value ) ) {
 			// translators: %s is the field title.
-			throw new Exception( wp_sprintf( __( '%s field is required', 'wcsdm' ), $field['title'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%s field is required', 'wcsdm' ), $field['title'] ) ) );
 		}
 	}
 endif;
@@ -497,7 +497,7 @@ if ( ! function_exists( 'wcsdm_validate_option_min' ) ) :
 
 		if ( isset( $min ) && $value < $min ) {
 			// translators: %1$s is the field title, %2$d is the minimum value.
-			throw new Exception( wp_sprintf( __( '%1$s field value cannot be lower than %2$d', 'wcsdm' ), $field['title'], $field['custom_attributes']['min'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%1$s field value cannot be lower than %2$d', 'wcsdm' ), $field['title'], $field['custom_attributes']['min'] ) ) );
 		}
 	}
 endif;
@@ -530,7 +530,7 @@ if ( ! function_exists( 'wcsdm_validate_option_max' ) ) :
 
 		if ( isset( $max ) && $value > $max ) {
 			// translators: %1$s is the field title, %2$d is the maximum value.
-			throw new Exception( wp_sprintf( __( '%1$s field value cannot be greater than %2$d', 'wcsdm' ), $field['title'], $max ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%1$s field value cannot be greater than %2$d', 'wcsdm' ), $field['title'], $max ) ) );
 		}
 	}
 endif;
@@ -575,12 +575,12 @@ if ( ! function_exists( 'wcsdm_validate_option_step' ) ) :
 
 		if ( false === filter_var( $value, FILTER_VALIDATE_INT ) ) {
 			// translators: %s is the field title.
-			throw new Exception( wp_sprintf( __( '%s field value must be an integer', 'wcsdm' ), $field['title'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%s field value must be an integer', 'wcsdm' ), $field['title'] ) ) );
 		}
 
 		if ( 0 !== ( $value % $step ) ) {
 			// translators: %1$s is the field title, %2$d is the step value.
-			throw new Exception( wp_sprintf( __( '%1$s field value must be a multiple of %2$d', 'wcsdm' ), $field['title'], $step ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%1$s field value must be a multiple of %2$d', 'wcsdm' ), $field['title'], $step ) ) );
 		}
 	}
 endif;
@@ -611,7 +611,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_latitude' ) ) :
 
 		if ( ! ( is_numeric( $value ) && $value >= -90 && $value <= 90 ) ) {
 			// translators: %s is the field title.
-			throw new Exception( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) ) );
 		}
 	}
 endif;
@@ -641,7 +641,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_longitude' ) ) :
 
 		if ( ! ( is_numeric( $value ) && $value >= -180 && $value <= 180 ) ) {
 			// translators: %s is the field title.
-			throw new Exception( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) ) );
 		}
 	}
 endif;
@@ -671,14 +671,14 @@ if ( ! function_exists( 'wcsdm_validate_option_type_multiselect' ) ) :
 		if ( $value ) {
 			if ( ! is_array( $value ) ) {
 				// translators: %s is the field title.
-				throw new Exception( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) );
+				throw new Exception( esc_html( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) ) );
 			}
 
 			// Check if all selected values are valid options.
 			foreach ( $value as $selected_value ) {
 				if ( ! array_key_exists( $selected_value, $field['options'] ) ) {
 					// translators: %s is the field title.
-					throw new Exception( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) );
+					throw new Exception( esc_html( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) ) );
 				}
 			}
 		}
@@ -710,7 +710,7 @@ if ( ! function_exists( 'wcsdm_validate_option_type_select' ) ) :
 
 		if ( ! array_key_exists( $value, $field['options'] ) ) {
 			// translators: %s is the field title.
-			throw new Exception( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) );
+			throw new Exception( esc_html( wp_sprintf( __( '%s field value is invalid', 'wcsdm' ), $field['title'] ) ) );
 		}
 	}
 endif;
@@ -871,7 +871,7 @@ if ( ! function_exists( 'wcsdm_mask_string' ) ) :
 	 *
 	 * @since 3.0
 	 *
-	 * @param string $string     The string to be masked (e.g., API key, token).
+	 * @param string $input_string     The string to be masked (e.g., API key, token).
 	 * @param string $mask_char  The character to use for masking. Defaults to '*'.
 	 * @param int    $show_start Number of characters to keep visible at the start. Defaults to 3.
 	 * @param int    $show_end   Number of characters to keep visible at the end. Defaults to 3.
@@ -879,15 +879,15 @@ if ( ! function_exists( 'wcsdm_mask_string' ) ) :
 	 *                '***' represents masked middle characters, and 'xyz' is the end. Short strings
 	 *                are fully masked (e.g., '******').
 	 */
-	function wcsdm_mask_string( $string, string $mask_char = '*', int $show_start = 3, int $show_end = 3 ): string {
-		$string          = (string) $string;
-		$length          = mb_strlen( $string );
+	function wcsdm_mask_string( $input_string, string $mask_char = '*', int $show_start = 3, int $show_end = 3 ): string {
+		$input_string    = (string) $input_string;
+		$length          = mb_strlen( $input_string );
 		$mask_all_length = $show_start + $show_end + 4;
 
 		// If string is longer than 10 characters.
 		if ( $length > $mask_all_length ) {
-			$first         = mb_substr( $string, 0, $show_start );
-			$last          = mb_substr( $string, ( 0 - $show_end ) );
+			$first         = mb_substr( $input_string, 0, $show_start );
+			$last          = mb_substr( $input_string, ( 0 - $show_end ) );
 			$middle_length = $length - ( $show_start + $show_end );
 
 			$masked = $first . str_repeat( $mask_char, $middle_length ) . $last;
@@ -910,14 +910,14 @@ if ( ! function_exists( 'wcsdm_array_find' ) ) :
 	 *
 	 * @since 3.0
 	 *
-	 * @param array    $array    The array to search.
+	 * @param array    $input_array    The array to search.
 	 * @param callable $callback The callback function to execute for each item.
 	 *                           Signature: function($item, $key)
 	 *                           Should return true to stop searching and return the current item.
 	 * @return mixed|null The found element or null if not found.
 	 */
-	function wcsdm_array_find( array $array, callable $callback ) {
-		foreach ( $array as $key => $item ) {
+	function wcsdm_array_find( array $input_array, callable $callback ) {
+		foreach ( $input_array as $key => $item ) {
 			if ( call_user_func( $callback, $item, $key ) ) {
 				return $item;
 			}
@@ -944,17 +944,17 @@ if ( ! function_exists( 'wcsdm_array_has' ) ) :
 	 *
 	 * @since 3.0
 	 *
-	 * @param array $array The array to check for the path.
+	 * @param array $input_array The array to check for the path.
 	 * @param array $path  An array of keys representing the nested path to check.
-	 *                     Example: ['key1', 'key2', 'key3'] checks for $array['key1']['key2']['key3'].
+	 *                     Example: ['key1', 'key2', 'key3'] checks for $input_array['key1']['key2']['key3'].
 	 * @return bool True if the complete path exists in the array, false otherwise.
 	 */
-	function wcsdm_array_has( array $array, array $path ): bool {
+	function wcsdm_array_has( array $input_array, array $path ): bool {
 		if ( ! $path ) {
 			return false;
 		}
 
-		$cursor = $array;
+		$cursor = $input_array;
 
 		foreach ( $path as $key ) {
 			if ( ! is_array( $cursor ) || ! array_key_exists( $key, $cursor ) ) {
@@ -986,33 +986,33 @@ if ( ! function_exists( 'wcsdm_array_get' ) ) :
 	 *
 	 * @since 3.0
 	 *
-	 * @param array $array   The array to retrieve the value from.
+	 * @param array $input_array   The array to retrieve the value from.
 	 * @param array $path    An array of keys that form the path to the desired value.
-	 *                       Example: ['key1', 'key2', 'key3'] accesses $array['key1']['key2']['key3'].
+	 *                       Example: ['key1', 'key2', 'key3'] accesses $input_array['key1']['key2']['key3'].
 	 *                       Pass an empty array to return the entire input array.
-	 * @param mixed $default The value to return if the path doesn't exist or any intermediate
+	 * @param mixed $default_value The value to return if the path doesn't exist or any intermediate
 	 *                       value is not an array. Defaults to null.
-	 * @return mixed The value at the specified path, or $default if the path is invalid or doesn't exist.
+	 * @return mixed The value at the specified path, or $default_value if the path is invalid or doesn't exist.
 	 */
-	function wcsdm_array_get( array $array, array $path, $default = null ) {
+	function wcsdm_array_get( array $input_array, array $path, $default_value = null ) {
 		// If path is empty, return the array itself.
 		if ( empty( $path ) ) {
-			return $array;
+			return $input_array;
 		}
 
-		$current = $array;
+		$current = $input_array;
 
 		foreach ( $path as $key ) {
 			// Check if current value is an array and key exists.
 			if ( ! is_array( $current ) || ! array_key_exists( $key, $current ) ) {
-				return $default;
+				return $default_value;
 			}
 
 			$current = $current[ $key ] ?? null;
 		}
 
 		// Return null as default if the final value is null, otherwise return the value.
-		return $current ?? $default;
+		return $current ?? $default_value;
 	}
 endif;
 
@@ -1037,31 +1037,31 @@ if ( ! function_exists( 'wcsdm_array_set' ) ) :
 	 *
 	 * @since 3.0
 	 *
-	 * @param array $array    The input array to modify (not modified directly; a copy is returned).
+	 * @param array $input_array    The input array to modify (not modified directly; a copy is returned).
 	 * @param array $segments An array of keys that form the path to the target location.
-	 *                        Example: ['key1', 'key2', 'key3'] sets $array['key1']['key2']['key3'].
+	 *                        Example: ['key1', 'key2', 'key3'] sets $input_array['key1']['key2']['key3'].
 	 *                        Pass an empty array for a no-op that returns the original array unchanged.
 	 * @param mixed $value    The value to set at the target location.
 	 * @return array A new array with the value set at the specified path. Intermediate arrays
 	 *               are created automatically if they don't exist.
 	 */
-	function wcsdm_array_set( array $array, array $segments, $value ): array {
+	function wcsdm_array_set( array $input_array, array $segments, $value ): array {
 		if ( ! $segments ) {
-			return $array; // no-op, keep immutable contract.
+			return $input_array; // no-op, keep immutable contract.
 		}
 
 		$key = array_shift( $segments );
 
 		// Copy-on-write clone of current level.
-		$next = isset( $array[ $key ] ) && is_array( $array[ $key ] ) ? $array[ $key ] : array();
+		$next = isset( $input_array[ $key ] ) && is_array( $input_array[ $key ] ) ? $input_array[ $key ] : array();
 
 		if ( $segments ) {
-			$array[ $key ] = wcsdm_array_set( $next, $segments, $value );
+			$input_array[ $key ] = wcsdm_array_set( $next, $segments, $value );
 		} else {
-			$array[ $key ] = $value;
+			$input_array[ $key ] = $value;
 		}
 
-		return $array;
+		return $input_array;
 	}
 endif;
 

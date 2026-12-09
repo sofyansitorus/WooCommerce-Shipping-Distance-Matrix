@@ -28,21 +28,21 @@ if ( ! function_exists( 'wcsdm_legacy_autoload' ) ) :
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $class The fully-qualified class name to autoload.
+	 * @param string $class_name The fully-qualified class name to autoload.
 	 * @return void
 	 */
-	function wcsdm_legacy_autoload( $class ) {
-		$class = strtolower( $class );
+	function wcsdm_legacy_autoload( $class_name ) {
+		$class_name = strtolower( $class_name );
 
 		// Exclude non-legacy classes.
-		if ( 0 !== strpos( $class, 'wcsdm_legacy_' ) ) {
+		if ( 0 !== strpos( $class_name, 'wcsdm_legacy_' ) ) {
 			return;
 		}
 
-		if ( 0 === strpos( $class, 'wcsdm_legacy_migration_' ) ) {
-			require_once WCSDM_PATH . 'legacy/migrations/class-' . str_replace( '_', '-', $class ) . '.php';
+		if ( 0 === strpos( $class_name, 'wcsdm_legacy_migration_' ) ) {
+			require_once WCSDM_PATH . 'legacy/migrations/class-' . str_replace( '_', '-', $class_name ) . '.php';
 		} else {
-			require_once WCSDM_PATH . 'legacy/classes/class-' . str_replace( '_', '-', $class ) . '.php';
+			require_once WCSDM_PATH . 'legacy/classes/class-' . str_replace( '_', '-', $class_name ) . '.php';
 		}
 	}
 endif;
@@ -192,20 +192,20 @@ if ( ! function_exists( 'wcsdm_array_insert_before' ) ) :
 	 * @since 2.0.7
 	 *
 	 * @param string $before_key The key to insert before.
-	 * @param array  $array An array to insert in to.
+	 * @param array  $input_array An array to insert in to.
 	 * @param string $new_key The new key to insert.
 	 * @param mixed  $new_value The new value to insert.
 	 *
 	 * @return array
 	 */
-	function wcsdm_array_insert_before( $before_key, $array, $new_key, $new_value ) {
-		if ( ! array_key_exists( $before_key, $array ) ) {
-			return $array;
+	function wcsdm_array_insert_before( $before_key, $input_array, $new_key, $new_value ) {
+		if ( ! array_key_exists( $before_key, $input_array ) ) {
+			return $input_array;
 		}
 
 		$new = array();
 
-		foreach ( $array as $k => $value ) {
+		foreach ( $input_array as $k => $value ) {
 			if ( $k === $before_key ) {
 				$new[ $new_key ] = $new_value;
 			}
@@ -224,20 +224,20 @@ if ( ! function_exists( 'wcsdm_array_insert_after' ) ) :
 	 * @since 2.0.7
 	 *
 	 * @param string $after_key The key to insert after.
-	 * @param array  $array An array to insert in to.
+	 * @param array  $input_array An array to insert in to.
 	 * @param string $new_key The new key to insert.
 	 * @param mixed  $new_value The new value to insert.
 	 *
 	 * @return array
 	 */
-	function wcsdm_array_insert_after( $after_key, $array, $new_key, $new_value ) {
-		if ( ! array_key_exists( $after_key, $array ) ) {
-			return $array;
+	function wcsdm_array_insert_after( $after_key, $input_array, $new_key, $new_value ) {
+		if ( ! array_key_exists( $after_key, $input_array ) ) {
+			return $input_array;
 		}
 
 		$new = array();
 
-		foreach ( $array as $k => $value ) {
+		foreach ( $input_array as $k => $value ) {
 			$new[ $k ] = $value;
 
 			if ( $k === $after_key ) {
