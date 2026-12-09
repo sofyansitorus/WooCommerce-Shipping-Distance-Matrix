@@ -124,6 +124,7 @@ I always welcome and encourage contributions to this plugin. Please visit the pl
 = 3.2.0 =
 
 * Fix - Resolved an issue where "Percentage" surcharge and discount types were never applied to the shipping cost.
+* Fix - Resolved an issue where an empty or non-numeric store latitude/longitude passed validation on PHP 7.4.
 * Fix - Resolved an issue where HERE routes with more than one section (for example a car ferry) returned a distance that was too short.
 * Dev - Added PHPUnit tests for the table rate rules, rate cost calculation and API provider responses.
 
