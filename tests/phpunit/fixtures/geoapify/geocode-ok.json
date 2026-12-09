@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "country": "United States",
+        "country_code": "us",
+        "state": "California",
+        "city": "Palo Alto",
+        "postcode": "94301",
+        "street": "University Avenue",
+        "housenumber": "100",
+        "lon": -122.1611,
+        "lat": 37.4443,
+        "formatted": "100 University Avenue, Palo Alto, CA 94301, United States of America",
+        "result_type": "building",
+        "rank": { "confidence": 1, "match_type": "full_match" }
+      },
+      "geometry": { "type": "Point", "coordinates": [-122.1611, 37.4443] }
+    }
+  ],
+  "query": { "text": "100 University Ave, Palo Alto, CA 94301, US" }
+}

@@ -31,8 +31,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { php: '7.4', wp: '6.4' }   # minimum supported
-          - { php: '8.3', wp: 'latest' }
+          - { php: '7.4', wp: '6.4', wc: '8.8.5' }    # minimum supported
+          - { php: '8.3', wp: 'latest', wc: 'latest-stable' }
     services:
       mysql:
         image: mysql:8.0
@@ -54,7 +54,14 @@ jobs:
           coverage: none
       - uses: ramsey/composer-install@v3
       - run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 ${{ matrix.wp }} false
+      # The rate and provider tests run against a real WooCommerce.
+      - name: Install WooCommerce ${{ matrix.wc }}
+        run: |
+          curl -fsSL -o /tmp/woocommerce.zip https://downloads.wordpress.org/plugin/woocommerce.${{ matrix.wc }}.zip
+          unzip -q /tmp/woocommerce.zip -d /tmp/wp-plugins
       - run: vendor/bin/phpunit
+        env:
+          WC_PLUGIN_DIR: /tmp/wp-plugins/woocommerce
 
   js:
     name: TypeScript lint and type check

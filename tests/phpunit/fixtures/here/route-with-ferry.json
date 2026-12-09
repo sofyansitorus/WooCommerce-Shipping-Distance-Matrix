@@ -1,0 +1,27 @@
+{
+  "routes": [
+    {
+      "id": "8a7e3d0c-2f4b-4e7a-9c1d-5b6a7c8d9e0f",
+      "sections": [
+        {
+          "id": "s1",
+          "type": "vehicle",
+          "summary": { "duration": 600, "length": 5000, "baseDuration": 580 },
+          "transport": { "mode": "car" }
+        },
+        {
+          "id": "s2",
+          "type": "transit",
+          "summary": { "duration": 1800, "length": 8000, "baseDuration": 1800 },
+          "transport": { "mode": "ferry" }
+        },
+        {
+          "id": "s3",
+          "type": "vehicle",
+          "summary": { "duration": 300, "length": 2000, "baseDuration": 290 },
+          "transport": { "mode": "car" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "code": "Ok",
+  "distances": [
+    [0, 12345.6],
+    [12001.2, 0]
+  ],
+  "destinations": [
+    { "distance": 1.2, "name": "Charleston Road", "location": [-122.083739, 37.423021] },
+    { "distance": 3.4, "name": "University Avenue", "location": [-122.1704, 37.4259] }
+  ],
+  "sources": [
+    { "distance": 1.2, "name": "Charleston Road", "location": [-122.083739, 37.423021] },
+    { "distance": 3.4, "name": "University Avenue", "location": [-122.1704, 37.4259] }
+  ]
+}

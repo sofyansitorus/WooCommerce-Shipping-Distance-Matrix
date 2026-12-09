@@ -1,0 +1,29 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mode": "drive",
+        "waypoints": [
+          { "location": [-122.083739, 37.423021], "original_index": 0 },
+          { "location": [-122.1611, 37.4443], "original_index": 1 }
+        ],
+        "units": "metric",
+        "distance": 12345,
+        "distance_units": "meters",
+        "time": 1234.5,
+        "legs": [ { "distance": 12345, "time": 1234.5, "steps": [] } ]
+      },
+      "geometry": { "type": "MultiLineString", "coordinates": [] }
+    }
+  ],
+  "properties": {
+    "mode": "drive",
+    "waypoints": [
+      { "lat": 37.423021, "lon": -122.083739 },
+      { "lat": 37.4443, "lon": -122.1611 }
+    ],
+    "units": "metric"
+  },
+  "type": "FeatureCollection"
+}

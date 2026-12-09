@@ -316,7 +316,16 @@ class Wcsdm_API_Provider_Here extends Wcsdm_API_Provider_Base implements Wcsdm_A
 
 		// Extract distance in meters from the route summary.
 		// HERE Routing API v8 response: routes[0].sections[0].summary.length (meters).
-		$distance_in_meters = (int) $dispatcher->get_response_body_json_item( array( 'routes', 0, 'sections', 0, 'summary', 'length' ), 0 );
+		// A route is split into sections whenever the transport mode changes (for example a car ferry),
+		// so the route length is the sum of all section lengths.
+		$distance_in_meters = 0;
+		$sections           = $dispatcher->get_response_body_json_item( array( 'routes', 0, 'sections' ), array() );
+
+		if ( is_array( $sections ) ) {
+			foreach ( $sections as $section ) {
+				$distance_in_meters += (int) ( $section['summary']['length'] ?? 0 );
+			}
+		}
 
 		if ( $distance_in_meters ) {
 			return Wcsdm_Calculate_Distance_Result::distance(

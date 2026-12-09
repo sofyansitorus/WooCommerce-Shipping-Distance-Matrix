@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-122.1611, 37.4443] },
+      "properties": { "feature_type": "address" }
+    }
+  ]
+}

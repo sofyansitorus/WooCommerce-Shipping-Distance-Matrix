@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dXJuOm1ieGFkcjo0",
+      "geometry": { "type": "Point", "coordinates": [-122.1611, 37.4443] },
+      "properties": {
+        "mapbox_id": "dXJuOm1ieGFkcjo0",
+        "feature_type": "address",
+        "full_address": "100 University Avenue, Palo Alto, California 94301, United States",
+        "coordinates": { "longitude": -122.1611, "latitude": 37.4443, "accuracy": "rooftop" }
+      }
+    }
+  ],
+  "attribution": "NOTICE: © 2026 Mapbox and its suppliers."
+}

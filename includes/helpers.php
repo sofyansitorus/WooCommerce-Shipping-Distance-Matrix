@@ -389,7 +389,7 @@ if ( ! function_exists( 'wcsdm_validate_latitude' ) ) :
 	 * @return bool True if latitude is between -90 and 90 degrees (inclusive), false otherwise.
 	 */
 	function wcsdm_validate_latitude( string $latitude ):bool {
-		return ( $latitude >= -90 && $latitude <= 90 );
+		return is_numeric( $latitude ) && ( (float) $latitude >= -90 && (float) $latitude <= 90 );
 	}
 endif;
 
@@ -407,7 +407,7 @@ if ( ! function_exists( 'wcsdm_validate_longitude' ) ) :
 	 * @return bool True if longitude is between -180 and 180 degrees (inclusive), false otherwise.
 	 */
 	function wcsdm_validate_longitude( string $longitude ):bool {
-		return ( $longitude >= -180 && $longitude <= 180 );
+		return is_numeric( $longitude ) && ( (float) $longitude >= -180 && (float) $longitude <= 180 );
 	}
 endif;
 
