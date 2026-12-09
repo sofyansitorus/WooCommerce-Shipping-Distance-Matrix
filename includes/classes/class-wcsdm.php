@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - Registering admin-specific hooks and action links
  * - Integrating with WooCommerce shipping methods system
  * - Managing frontend and backend asset enqueueing
- * - Declaring compatibility with WooCommerce features (HPOS, Custom Order Tables)
+ * - Declaring compatibility with WooCommerce features (HPOS, Cart and Checkout blocks)
  * - Filtering REST API requests for shipping calculator functionality
  *
  * This class implements the Singleton pattern to ensure only one instance
@@ -119,10 +119,8 @@ class Wcsdm {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_backend_assets' ), 999 );
 
 		/**
-		 * Declare compatibility with WooCommerce High-Performance Order Storage (HPOS).
-		 *
-		 * Registers plugin support for WooCommerce custom order tables feature, enabling
-		 * improved performance for stores with large numbers of orders.
+		 * Declare compatibility with WooCommerce High-Performance Order Storage (HPOS)
+		 * and the Cart and Checkout blocks.
 		 */
 		add_action( 'before_woocommerce_init', array( $this, 'declare_compatibility_custom_order_tables' ) );
 
@@ -358,15 +356,16 @@ class Wcsdm {
 
 
 	/**
-	 * Declares compatibility with WooCommerce Custom Order Tables (HPOS).
+	 * Declares compatibility with WooCommerce features.
 	 *
-	 * This method integrates WooReer with WooCommerce's High-Performance Order Storage (HPOS)
-	 * feature by declaring this plugin's compatibility with custom order tables.
-	 * HPOS is WooCommerce's modern approach to storing order data in dedicated custom tables
-	 * instead of using WordPress post types, which significantly improves performance for
-	 * stores with large numbers of orders.
+	 * - custom_order_tables: High-Performance Order Storage (HPOS). WooReer never reads
+	 *   or writes order data directly.
+	 * - cart_checkout_blocks: the Cart and Checkout blocks. Rates are calculated through
+	 *   the regular shipping method API, which the Store API uses as well, and the
+	 *   shipping calculator is detected in maybe_skip_address_fields_validation().
 	 *
 	 * @since 3.0
+	 * @since 3.2.0 Declares cart_checkout_blocks compatibility.
 	 *
 	 * @return void
 	 */
@@ -374,55 +373,126 @@ class Wcsdm {
 		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
 			// Declare compatibility with WooCommerce Custom Order Tables feature.
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WCSDM_FILE, true );
+
+			// Declare compatibility with the WooCommerce Cart and Checkout blocks.
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', WCSDM_FILE, true );
 		}
 	}
 
 	/**
-	 * Skip address fields validation for REST API shipping calculator requests.
+	 * Skip address fields validation for Store API shipping calculator requests.
 	 *
 	 * This method filters REST API requests to detect when the shipping calculator
-	 * is being used in the WooCommerce Store API (block-based cart/checkout).
-	 * It analyzes batch requests to /wc/store/v1/batch endpoint and identifies
-	 * cart customer update requests that only include shipping_address without
-	 * billing_address, which indicates a shipping calculator form submission.
+	 * is being used through the WooCommerce Store API (Cart and Checkout blocks).
+	 * See is_store_api_shipping_calculator_request() for how the request is recognised.
 	 *
 	 * When the shipping calculator is detected, validation for address_1 and address_2
 	 * fields is disabled to allow shipping cost calculation with minimal address
 	 * information (typically just city, state, and postcode).
 	 *
 	 * @since 3.0
+	 * @since 3.2.0 Detects the calculator from the request body instead of the Referer header,
+	 *              so it works on the Checkout block too and cannot be triggered by a spoofed header.
 	 *
 	 * @param mixed           $result  Response to replace the requested version with. May be null, WP_REST_Response, or WP_Error.
 	 * @param WP_REST_Server  $server  Server instance handling the request.
 	 * @param WP_REST_Request $request Request object used to generate the response.
 	 * @return mixed The unmodified $result (this filter is used for side effects only).
 	 */
-	public function maybe_skip_address_fields_validation( $result, WP_REST_Server $server, WP_REST_Request $request ) {
-		// Check if this is a batch request to the WooCommerce Store API.
-		if ( '/wc/store/v1/batch' === untrailingslashit( $request->get_route() ) ) {
-			$batch_requests = $request->get_param( 'requests' );
-
-			if ( $batch_requests && is_array( $batch_requests ) ) {
-				$calc_shipping_request = wcsdm_array_find(
-					$batch_requests,
-					function ( $request_item ) {
-						return wcsdm_str_ends_with( $request_item['path'], '/wc/store/v1/cart/update-customer' ) || wcsdm_str_ends_with( $request_item['path'], '/wc/store/v1/cart/select-shipping-rate' );
-					}
-				);
-
-				if ( $calc_shipping_request ) {
-					$referer  = $request->get_header( 'referer' );
-					$cart_url = wc_get_cart_url();
-
-					if ( $referer && strpos( $referer, $cart_url ) !== false ) {
-						add_filter( 'wcsdm_validate_address_field_address_1', '__return_false' );
-						add_filter( 'wcsdm_validate_address_field_address_2', '__return_false' );
-					}
-				}
-			}
+	public function maybe_skip_address_fields_validation( $result, $server, $request ) {
+		if ( $request instanceof WP_REST_Request && self::is_store_api_shipping_calculator_request( $request ) ) {
+			add_filter( 'wcsdm_validate_address_field_address_1', '__return_false' );
+			add_filter( 'wcsdm_validate_address_field_address_2', '__return_false' );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Check whether a REST request is a Store API shipping calculator request.
+	 *
+	 * The Cart and Checkout blocks talk to the Store API, usually through the batch
+	 * endpoint (/wc/store/v1/batch). A request counts as a shipping calculator request
+	 * when it (or, for a batch, any of its sub-requests) is either:
+	 *
+	 * - cart/update-customer with a shipping_address and no billing_address: the
+	 *   shipping calculator (and the Checkout block when only the shipping address
+	 *   changed) sends the shipping address on its own, or
+	 * - cart/select-shipping-rate: the customer picked one of the calculated rates.
+	 *
+	 * Both the versioned (/wc/store/v1/...) and unversioned (/wc/store/...) routes are
+	 * recognised. Malformed batch items are ignored.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return bool True if the request is a shipping calculator request.
+	 */
+	public static function is_store_api_shipping_calculator_request( WP_REST_Request $request ):bool {
+		$route   = untrailingslashit( (string) $request->get_route() );
+		$is_calc = false;
+
+		if ( preg_match( '#^/wc/store(?:/v\d+)?/batch$#', $route ) ) {
+			$batch_requests = $request->get_param( 'requests' );
+
+			if ( is_array( $batch_requests ) ) {
+				foreach ( $batch_requests as $batch_request ) {
+					if ( ! is_array( $batch_request ) || ! isset( $batch_request['path'] ) || ! is_string( $batch_request['path'] ) ) {
+						continue;
+					}
+
+					$body = isset( $batch_request['body'] ) && is_array( $batch_request['body'] ) ? $batch_request['body'] : array();
+
+					if ( self::is_shipping_calculator_operation( $batch_request['path'], $body ) ) {
+						$is_calc = true;
+						break;
+					}
+				}
+			}
+		} else {
+			$is_calc = self::is_shipping_calculator_operation(
+				$route,
+				array(
+					'shipping_address' => $request->get_param( 'shipping_address' ),
+					'billing_address'  => $request->get_param( 'billing_address' ),
+				)
+			);
+		}
+
+		/**
+		 * Filters whether a Store API request is treated as a shipping calculator request.
+		 *
+		 * When true, address_1 and address_2 are not required to calculate the distance.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param bool            $is_calc Whether the request is a shipping calculator request.
+		 * @param WP_REST_Request $request Request object.
+		 */
+		return (bool) apply_filters( 'wcsdm_is_store_api_shipping_calculator_request', $is_calc, $request );
+	}
+
+	/**
+	 * Check whether a single Store API operation is a shipping calculator operation.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $path Store API route, optionally with a query string.
+	 * @param array  $body Request body (or params) of the operation.
+	 * @return bool
+	 */
+	private static function is_shipping_calculator_operation( string $path, array $body ):bool {
+		$path = untrailingslashit( (string) wp_parse_url( $path, PHP_URL_PATH ) );
+
+		if ( ! preg_match( '#^/wc/store(?:/v\d+)?/cart/(update-customer|select-shipping-rate)$#', $path, $matches ) ) {
+			return false;
+		}
+
+		if ( 'select-shipping-rate' === $matches[1] ) {
+			return true;
+		}
+
+		return ! empty( $body['shipping_address'] ) && is_array( $body['shipping_address'] ) && empty( $body['billing_address'] );
 	}
 
 	/**
