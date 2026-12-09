@@ -47,7 +47,24 @@ class Wcsdm_Legacy_Migration_2_0_0 extends Wcsdm_Legacy_Migration {
 			'route_restrictions' => 'gmaps_api_avoid',
 			'distance_unit'      => 'gmaps_api_units',
 			'round_up_distance'  => 'ceil_distance',
-			'round_up_distance'  => 'calc_type',
 		);
+	}
+
+	/**
+	 * Get migration options keys data to delete
+	 *
+	 * The 1.x "calc_type" (Progressive Total Cost) option has no 2.x
+	 * counterpart, so it is dropped without being mapped to a new option.
+	 *
+	 * @return array
+	 */
+	public function get_delete_options() {
+		$delete_options = parent::get_delete_options();
+
+		if ( $delete_options ) {
+			$delete_options[] = 'calc_type';
+		}
+
+		return $delete_options;
 	}
 }
