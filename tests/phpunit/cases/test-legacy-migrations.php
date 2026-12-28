@@ -43,12 +43,19 @@ class Test_Wcsdm_Legacy_Migrations extends Wcsdm_Unit_Test_Case {
 		$this->assertCount( 4, $settings );
 		$this->assertSame( '2.1.0', get_option( $this->version_key ) );
 
+		$this->assert_migration_is_idle();
+	}
+
+	private function assert_migration_is_idle():void {
+		$settings = get_option( $this->settings_key );
 		$fail = function () {
 			$this->fail( 'The second run must not attempt to save settings or version.' );
 		};
 		add_filter( 'pre_update_option_' . $this->settings_key, $fail );
 		add_filter( 'pre_update_option_' . $this->version_key, $fail );
 		$this->migrate();
+		remove_filter( 'pre_update_option_' . $this->settings_key, $fail );
+		remove_filter( 'pre_update_option_' . $this->version_key, $fail );
 		$this->assertSame( $settings, get_option( $this->settings_key ) );
 	}
 
@@ -169,5 +176,204 @@ class Test_Wcsdm_Legacy_Migrations extends Wcsdm_Unit_Test_Case {
 			array( 'per_product', 'progressive__per_product' ),
 			array( 'per_item', 'progressive__per_item' ),
 		);
+	}
+
+	public function test_partial_write_cannot_remove_the_only_copy_of_a_key():void {
+		$settings = array( 'api_key_server' => 'sample', 'title' => 'A' );
+		$this->seed( $settings );
+		$strip = static function ( $value ) {
+			unset( $value['api_key'] );
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . $this->settings_key, $strip );
+		$this->migrate();
+		remove_filter( 'pre_update_option_' . $this->settings_key, $strip );
+		$this->assertSame( $settings, get_option( $this->settings_key ) );
+		$this->assertSame( '2.0.0', get_option( $this->version_key ) );
+
+		$this->migrate();
+		$this->assertSame( 'sample', get_option( $this->settings_key )['api_key'] );
+		$this->assertSame( '2.1.0', get_option( $this->version_key ) );
+		$this->assert_migration_is_idle();
+	}
+
+	public function test_intervening_save_stops_the_chain_and_retry_preserves_edits():void {
+		$this->seed( array( 'gmaps_api_key' => 'shared', 'title' => 'A' ), '1.4.7' );
+		$edit = function ( $old, $version ) {
+			if ( '2.0.0' === $version ) {
+				$settings            = get_option( $this->settings_key );
+				$settings['title']   = 'B';
+				$settings['api_key'] = 'merchant';
+				update_option( $this->settings_key, $settings );
+			}
+		};
+		add_action( 'update_option_' . $this->version_key, $edit, 10, 2 );
+		$this->migrate();
+		remove_action( 'update_option_' . $this->version_key, $edit );
+		$this->assertSame( 'B', get_option( $this->settings_key )['title'] );
+		$this->assertSame( '2.0.0', get_option( $this->version_key ) );
+
+		$this->migrate();
+		$stored = get_option( $this->settings_key );
+		$this->assertSame( 'merchant', $stored['api_key'] );
+		$this->assertSame( 'shared', $stored['api_key_server'] );
+		$this->assertSame( 'shared', $stored['api_key_picker'] );
+		$this->assertSame( 'B', $stored['title'] );
+		$this->assertSame( '2.1.0', get_option( $this->version_key ) );
+		$this->assert_migration_is_idle();
+	}
+
+	public function test_edit_during_settings_write_is_preserved():void {
+		$this->seed( array( 'api_key_server' => 'server', 'title' => 'A' ) );
+		$edit = function ( $option ) use ( &$edit ) {
+			if ( $option === $this->settings_key ) {
+				remove_action( 'update_option', $edit );
+				update_option( $option, array( 'api_key_server' => 'server', 'title' => 'B' ) );
+			}
+		};
+		add_action( 'update_option', $edit );
+		$this->migrate();
+		remove_action( 'update_option', $edit );
+		$this->assertSame( 'B', get_option( $this->settings_key )['title'] );
+		$this->assertSame( '2.0.0', get_option( $this->version_key ) );
+		$this->migrate();
+		$this->assertSame( 'B', get_option( $this->settings_key )['title'] );
+		$this->assertSame( 'server', get_option( $this->settings_key )['api_key'] );
+		$this->assert_migration_is_idle();
+	}
+
+	/**
+	 * @dataProvider historical_instances
+	 */
+	public function test_unversioned_checkout_migrates_and_quotes( array $legacy, float $expected ):void {
+		$legacy += array(
+			'origin_lat' => '37.42',
+			'origin_lng' => '-122.08',
+			'title'      => 'Delivery',
+		);
+		$package = $this->fill_cart( array( array( $this->create_product(), 2 ) ) );
+		$this->seed( $legacy );
+		delete_option( $this->version_key );
+		$this->assertFalse( get_option( $this->version_key ) );
+		$this->mock_fixture( 'maps.googleapis.com', 'distancematrix/matrix-ok.json' );
+		$method = new Wcsdm_Shipping_Method( $this->instance_id );
+		$method->calculate_shipping( $package );
+
+		$this->assertSame( '2.1.0', get_option( $this->version_key ) );
+		$stored = get_option( $this->settings_key );
+		$this->assertSame( 'server', $stored['api_key'] );
+		$this->assertSame( $legacy['table_rates'], $stored['table_rates'] );
+		$this->assertCount( 1, $method->rates );
+		$this->assertEqualsWithDelta( $expected, (float) reset( $method->rates )->get_cost(), 0.01 );
+		$this->assertStringContainsString( 'key=server', $this->http_requests[0]['url'] );
+
+		$again = new Wcsdm_Shipping_Method( $this->instance_id );
+		$again->calculate_shipping( $package );
+		$this->assertSame( $stored, get_option( $this->settings_key ) );
+		$this->assertCount( 1, $again->rates );
+		$this->assertEqualsWithDelta( $expected, (float) reset( $again->rates )->get_cost(), 0.01 );
+	}
+
+	public static function historical_instances():array {
+		$instances = array(
+			'2.0.8' => array(
+				array(
+					'api_key_server'    => 'server',
+					'api_key_browser'   => 'picker',
+					'origin_type'       => 'coordinate',
+					'distance_unit'     => 'metric',
+					'round_up_distance' => 'yes',
+					'table_rates'       => array( array( 'max_distance' => '20', 'rate_class_0' => '2' ) ),
+				),
+				26.0,
+			),
+			'1.4.7' => array(
+				array(
+					'gmaps_api_key'   => 'server',
+					'gmaps_api_units' => 'metric',
+					'calc_type'       => 'per_item',
+					'ceil_distance'   => 'yes',
+					'table_rates'     => array(
+						20 => array(
+							'distance'  => 20,
+							'class_0'   => '2',
+							'cost_type' => 'per_unit',
+							'free'      => 'no',
+							'base'      => '3',
+						),
+					),
+				),
+				55.0,
+			),
+		);
+		$current = $instances['2.0.8'][0];
+		unset( $current['api_key_server'], $current['api_key_browser'] );
+		$current['api_key']        = 'server';
+		$current['api_key_picker'] = 'picker';
+		$instances['2.1 before markers'] = array( $current, 26.0 );
+
+		$flat = $instances['1.4.7'][0];
+		$flat['table_rates'][20]['cost_type'] = 'flat';
+		$instances['1.x flat with base fee'] = array( $flat, 7.0 );
+		$flat['table_rates'][20]['free'] = 'yes_alt';
+		$flat['table_rates'][20]['free_min_qty'] = '2';
+		$instances['1.x free by quantity'] = array( $flat, 0.0 );
+
+		return $instances;
+	}
+
+	public function test_unversioned_incomplete_settings_are_untouched():void {
+		$settings = array( 'api_key_server' => 'partial', 'table_rates' => array() );
+		$this->seed( $settings );
+		delete_option( $this->version_key );
+		$method = new Wcsdm_Shipping_Method( $this->instance_id );
+		$method->calculate_shipping( $this->fill_cart( array( array( $this->create_product(), 1 ) ) ) );
+		$this->assertFalse( get_option( $this->version_key ) );
+		$this->assertSame( $settings, get_option( $this->settings_key ) );
+		$this->assertEmpty( $method->rates );
+	}
+
+	public function test_cleanup_filter_cannot_strip_a_verified_destination():void {
+		$this->seed( array( 'api_key_server' => 'server', 'title' => 'A' ) );
+		$strip = static function ( $value ) {
+			if ( ! isset( $value['api_key_server'] ) ) {
+				unset( $value['api_key'] );
+			}
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . $this->settings_key, $strip );
+		$this->migrate();
+		remove_filter( 'pre_update_option_' . $this->settings_key, $strip );
+		$stored = get_option( $this->settings_key );
+		$this->assertSame( 'server', $stored['api_key_server'] );
+		$this->assertSame( 'server', $stored['api_key'] );
+		$this->assertSame( '2.0.0', get_option( $this->version_key ) );
+		$this->migrate();
+		$this->assertArrayNotHasKey( 'api_key_server', get_option( $this->settings_key ) );
+		$this->assertSame( 'server', get_option( $this->settings_key )['api_key'] );
+		$this->assert_migration_is_idle();
+	}
+
+	public function test_checkout_retries_when_first_marker_cannot_be_created():void {
+		$settings = self::historical_instances()['1.4.7'][0];
+		$settings['origin_lat'] = '37.42';
+		$settings['origin_lng'] = '-122.08';
+		$package = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+		$this->seed( $settings );
+		delete_option( $this->version_key );
+		$this->assertFalse( get_option( $this->version_key ) );
+		add_filter( 'pre_update_option_' . $this->version_key, '__return_false' );
+		$method = new Wcsdm_Shipping_Method( $this->instance_id );
+		$method->calculate_shipping( $package );
+		remove_filter( 'pre_update_option_' . $this->version_key, '__return_false' );
+		$this->assertFalse( get_option( $this->version_key ) );
+		$this->assertSame( 'server', get_option( $this->settings_key )['api_key_server'] );
+		$this->mock_fixture( 'maps.googleapis.com', 'distancematrix/matrix-ok.json' );
+		$retry = new Wcsdm_Shipping_Method( $this->instance_id );
+		$retry->calculate_shipping( $package );
+		$this->assertCount( 1, $retry->rates );
+		$this->assertSame( '2.1.0', get_option( $this->version_key ) );
+		$this->assertSame( 'server', get_option( $this->settings_key )['api_key'] );
+		$this->assert_migration_is_idle();
 	}
 }
