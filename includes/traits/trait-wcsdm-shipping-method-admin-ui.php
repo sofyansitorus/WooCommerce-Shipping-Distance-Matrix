@@ -270,7 +270,7 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 	 * Generate the table rates thead (header row).
 	 *
 	 * Outputs the header row for the rates table including:
-	 * - Row number column
+	 * - Row number and conditional order columns
 	 * - All dummy field columns with titles and tooltips
 	 * - Action column (for edit/delete buttons)
 	 *
@@ -283,6 +283,10 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 		?>
 			<tr>
 				<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'row_number', array( 'is_persistent' => true ), 'head' ) ); ?>">#</td>
+				<th scope="col" class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'order', array( 'is_persistent' => true ), 'head' ) ); ?>" hidden>
+					<?php esc_html_e( 'Order', 'wcsdm' ); ?>
+					<?php echo wc_help_tip( __( 'Reorder rates with the same maximum distance. If multiple rates match, the first one takes priority.', 'wcsdm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</th>
 				<?php foreach ( $columns as $key => $field ) : ?>
 				<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( $key, $field, 'head' ) ); ?>">
 					<div>
@@ -291,7 +295,9 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 					</div>
 				</td>
 				<?php endforeach; ?>
-				<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'action', array( 'is_persistent' => true ), 'head' ) ); ?>"></td>
+				<th scope="col" class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'action', array( 'is_persistent' => true ), 'head' ) ); ?>">
+					<?php esc_html_e( 'Actions', 'wcsdm' ); ?>
+				</th>
 			</tr>
 		<?php
 	}
@@ -300,9 +306,9 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 	 * Generate the table rates tbody (body row).
 	 *
 	 * Creates a single data row for the rates table with:
-	 * - Row number cell
+	 * - Row number and conditional order cells
 	 * - Dummy field cells with actual or template values
-	 * - Action buttons (edit, delete, move up/down)
+	 * - Action buttons (edit and delete)
 	 * - Hidden input fields for rate data storage
 	 *
 	 * @since 3.0
@@ -317,6 +323,18 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 		?>
 		<tr>
 			<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'row_number', array( 'is_persistent' => true ), 'head' ) ); ?>"></td>
+			<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'order', array( 'is_persistent' => true ) ) ); ?>" hidden>
+				<div class="wcsdm-rate-order" hidden>
+					<button type="button" class="wcsdm-rate-action--move-up" title="<?php esc_attr_e( 'Move rate up to increase priority', 'wcsdm' ); ?>" disabled>
+						<span class="dashicons dashicons-arrow-up-alt" aria-hidden="true"></span>
+						<span class="screen-reader-text"><?php esc_html_e( 'Move rate up', 'wcsdm' ); ?></span>
+					</button>
+					<button type="button" class="wcsdm-rate-action--move-down" title="<?php esc_attr_e( 'Move rate down to decrease priority', 'wcsdm' ); ?>" disabled>
+						<span class="dashicons dashicons-arrow-down-alt" aria-hidden="true"></span>
+						<span class="screen-reader-text"><?php esc_html_e( 'Move rate down', 'wcsdm' ); ?></span>
+					</button>
+				</div>
+			</td>
 			<?php foreach ( $this->get_rates_fields( 'dummy' ) as $key => $data ) : ?>
 			<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( $key, $data ) ); ?>">
 				<?php
@@ -335,12 +353,6 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 					</a>
 					<a href="#" class="wcsdm-rate-action wcsdm-rate-action--delete wcsdm-link" title="<?php esc_attr_e( 'Delete Rate', 'wcsdm' ); ?>">
 						<span class="dashicons dashicons-trash"></span>
-					</a>
-					<a href="#" class="wcsdm-rate-action wcsdm-rate-action--move-up wcsdm-link" title="<?php esc_attr_e( 'Move Up', 'wcsdm' ); ?>">
-						<span class="dashicons dashicons-arrow-up-alt"></span>
-					</a>
-					<a href="#" class="wcsdm-rate-action wcsdm-rate-action--move-down wcsdm-link" title="<?php esc_attr_e( 'Move Down', 'wcsdm' ); ?>">
-						<span class="dashicons dashicons-arrow-down-alt"></span>
 					</a>
 				</div>
 			</td>

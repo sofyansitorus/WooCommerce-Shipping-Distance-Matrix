@@ -1,6 +1,12 @@
-# WooReer PHPUnit tests
+# WooReer tests
 
-## What is covered
+## JavaScript
+
+Run `yarn install --frozen-lockfile` and `yarn test:unit --runInBand`. The Order column tests use jsdom to check distance groups, priority changes, keyboard focus and submitted rate order.
+
+## PHPUnit
+
+### What is covered
 
 | File | What it tests |
 | --- | --- |
@@ -24,7 +30,7 @@ The fixtures are hand-written from each provider's documented response format, n
 
 Both were fixed alongside these tests.
 
-## Running
+### Running
 
 You need MySQL/MariaDB, the WordPress test library and an unpacked WooCommerce.
 

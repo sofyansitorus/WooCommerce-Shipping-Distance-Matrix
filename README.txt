@@ -1,130 +1,202 @@
-=== WooReer ===
+=== WooReer – Distance Based Shipping for WooCommerce ===
 Contributors: sofyansitorus
 Tags: woocommerce,distance-based-shipping,shipping-calculator,local-delivery,google-maps
 Donate link: https://www.buymeacoffee.com/sofyansitorus?utm_source=wooreer_plugin_page&utm_medium=referral
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 License: GPL-2.0+
-License URI: http://www.gnu.org/licenses/gpl-2.0.txt
+License URI: https://www.gnu.org/licenses/gpl-2.0.txt
 
-WooReer calculates shipping rates based on distance via Google Maps, Mapbox, DistanceMatrix.ai, Geoapify, or HERE.
+Set up distance-based shipping for WooCommerce. Charge per mile or kilometer, offer free delivery nearby and limit how far you deliver.
 
 == Description ==
-WooReer (formerly WooCommerce Shipping Distance Matrix) is a powerful WooCommerce shipping rates calculator that allows you to offer shipping rates based on distance. The plugin features a flexible API provider architecture, supporting Google Maps Routes API, Mapbox Matrix API, DistanceMatrix.ai, Geoapify, and HERE Routing API, giving you more choice and control over your mapping services.
 
-This plugin is perfect for store owners who want to charge customers for delivery based on the distance from the store. It is ideal for online stores selling flowers, food, or beverages, but is versatile enough for any business that offers local delivery services.
+**WooReer is a free distance-based shipping calculator for WooCommerce.** It uses the route from your store to the customer's shipping address to calculate delivery fees.
 
-= Key Features =
+Charge per mile or kilometer, offer free local delivery and set a maximum delivery distance. Choose from Google Maps, Mapbox, DistanceMatrix.ai, Geoapify or HERE.
 
-* **Multi-Provider Support:** Choose between Google Maps, Mapbox, DistanceMatrix.ai, Geoapify, or HERE for the most accurate and cost-effective distance calculations.
-* **Flexible Table Rates:** Create unlimited shipping rules with granular control per WooCommerce shipping zone.
-* **Advanced Calculation Logic:** Calculate shipping based on distance, with options for progressive or flat rates.
-* **Dynamic Pricing Rules:**
-    *   Set rates per product, per shipping class, or based on total cart weight/quantity/amount.
-    *   Apply fixed or percentage-based surcharges and discounts.
-    *   Define minimum and maximum shipping costs.
-* **Smart Routing Options:**
-    *   **Travel Modes:** Driving, Walking, Bicycling.
-    *   **Restrictions:** Avoid Tolls, Highways, Ferries, or Indoor routes.
-* **Conditional Shipping:** Restrict shipping based on minimum/maximum order quantity, amount, or distance.
-* **Customer Transparency:** Display calculated distance on the cart and checkout pages.
-* **Cart and Checkout Blocks:** Works with both the block-based Cart and Checkout and the classic shortcode pages, including the shipping calculator.
-* **Easy Configuration:** Simple and straightforward settings panel.
+For example, a florist can offer free delivery within 5 km, charge $2 per kilometer for longer trips and stop offering delivery beyond 20 km.
 
-= Demo =
+**[Try the live demo](https://demo.wooreer.com/?utm_source=wooreer_plugin_page)** — Add a product to your cart and enter a delivery address at checkout to see how WooReer calculates shipping.
 
-Please visit the link below for the live demo:
+WooReer was formerly called WooCommerce Shipping Distance Matrix.
 
-[http://demo.wooreer.com](http://demo.wooreer.com?utm_source=wooreer_plugin_page)
+= Key features =
 
-= Dependencies =
+* **Five mapping providers.** Choose a service that covers your delivery area and fits your budget. You can use any of the four alternatives without a Google Maps API key.
+* **Free plugin.** Your chosen provider may charge separately for API requests.
+* **Flexible delivery pricing.** Set a price per mile or kilometer for each WooCommerce shipping zone and override it for specific shipping classes.
+* **Delivery limits.** Set a maximum route distance and restrict rates by order amount or item quantity.
+* **Fees and discounts.** Apply fixed or percentage surcharges and discounts, then set a minimum or maximum delivery fee.
+* **Distance display.** Round distances up to whole units and optionally show the distance alongside the shipping rate.
+* **Checkout compatibility.** Use WooCommerce Cart and Checkout blocks or classic shortcode pages.
 
-This plugin requires an API Key from your chosen provider (Google Maps, Mapbox, DistanceMatrix.ai, Geoapify, or HERE).
+= How rates work =
 
-**[Google Maps](https://mapsplatform.google.com/):**
-You need an API Key with access to the [Routes API](https://developers.google.com/maps/documentation/routes).
+Your selected provider calculates the route distance. The rate editor sorts the table by Max Distance, smallest first, and WooReer uses the first row that meets all the conditions. If no row matches, this shipping method offers no rate.
 
-**[Mapbox](https://www.mapbox.com/):**
-You need an Access Token with access to the [Matrix API](https://docs.mapbox.com/api/navigation/matrix/) and [Geocoding API](https://docs.mapbox.com/api/search/geocoding/).
+For example, add two rows with no other conditions or fees:
 
-**[DistanceMatrix.ai](https://distancematrix.ai/):**
-You need an API Key with access to the [Distance Matrix API](https://distancematrix.ai/distance-matrix-api).
+1. Set Max Distance to 5 and Distance Rate to 0.
+2. Set Max Distance to 20 and Distance Rate to 2.
 
-**[Geoapify](https://www.geoapify.com/):**
-You need an API Key with access to the [Route Matrix API](https://apidocs.geoapify.com/docs/route-matrix/) and [Forward Geocoding API](https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/).
+With kilometers selected, a 5 km delivery is free. An 8 km delivery costs $16 because the rate applies to the full route. A 21 km delivery falls outside both rows.
 
-**[HERE](https://www.here.com/):**
-You need an API Key with access to the [Routing API](https://www.here.com/docs/bundle/routing-api-developer-guide-v8/page/README.html) and [Geocoding & Search API](https://www.here.com/docs/bundle/geocoding-and-search-api-developer-guide/page/README.html).
+= Shipping cost examples =
 
-= Donation =
+For one item at $2 per km, each example below applies separately, before tax:
 
-WooReer is a passion project developed and maintained in my free time, provided completely free of charge. If it saves you time, helps grow your business, or simply works the way you need it to, please consider supporting its continued development.
+* Standard delivery at 10 km costs $20.
+* With a $10 minimum, 3 km costs $10 instead of $6.
+* With a $30 maximum, 20 km costs $30 instead of $40.
+* With a 10% surcharge, 10 km costs $22.
 
-Your donation directly funds:
+= Choosing a distance provider =
 
-* New features and API provider integrations
-* Compatibility updates with the latest WordPress and WooCommerce releases
-* Bug fixes and ongoing maintenance
-* Better documentation and support
+Choose one provider with coverage in your delivery area. Check its pricing and request limits. Available travel modes and route preferences vary by provider.
 
-Every contribution — no matter how small — makes a real difference and keeps this plugin alive and improving.
+* **Google Maps** lets you request routes that avoid tolls, highways or ferries where supported.
+* **Mapbox** offers driving, traffic-aware driving, cycling and walking profiles.
+* **DistanceMatrix.ai** lets you select the Accurate or Fast API.
+* **Geoapify** offers route preferences such as shorter routes or fewer maneuvers.
+* **HERE** supports transport modes including car and truck.
 
-[Buy me a coffee ☕](https://www.buymeacoffee.com/sofyansitorus?utm_source=wooreer_plugin_page&utm_medium=referral)
+= External services =
 
-Thank you for your support — it truly means a lot!
+WooReer can send test coordinates to the selected provider when validating credentials. To calculate a shipping estimate or checkout rate, it sends the store coordinates, the available destination address, routing options and your API key or access token. The address can include both street lines, city, state, postcode and country.
+
+Google Maps and DistanceMatrix.ai accept the address in the route request. For Mapbox, Geoapify and HERE, WooReer first asks the same provider to convert the address to coordinates, then requests a route using those coordinates.
+
+* **Google Maps** requires an API key for the [Routes API](https://developers.google.com/maps/documentation/routes). [Terms](https://cloud.google.com/maps-platform/terms) | [Privacy](https://policies.google.com/privacy)
+* **Mapbox** requires an access token for the [Matrix API](https://docs.mapbox.com/api/navigation/matrix/) and [Geocoding API](https://docs.mapbox.com/api/search/geocoding/). [Terms](https://www.mapbox.com/legal/tos) | [Privacy](https://www.mapbox.com/legal/privacy)
+* **DistanceMatrix.ai** requires an API key for the [Distance Matrix API](https://distancematrix.ai/distance-matrix-api). [Terms](https://distancematrix.ai/terms-of-use) | [Privacy](https://distancematrix.ai/privacy)
+* **Geoapify** requires an API key for the [Routing API](https://apidocs.geoapify.com/docs/routing/) and [Forward Geocoding API](https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/). [Terms](https://www.geoapify.com/terms-and-conditions/) | [Privacy](https://www.geoapify.com/privacy-policy/)
+* **HERE** requires an API key for [Routing API v8](https://docs.here.com/routing/docs/routing-v8-car-routing) and [Geocoding and Search](https://docs.here.com/geocoding-and-search/reference/get_geocode). [Terms](https://www.here.com/en-us/terms) | [Privacy](https://www.here.com/en-us/privacy)
+
+= Support development =
+
+If WooReer helps your store, [buy me a coffee](https://www.buymeacoffee.com/sofyansitorus?utm_source=wooreer_plugin_page&utm_medium=referral) to support maintenance and new features.
 
 == Installation ==
 
-= Minimum Requirements =
+= Minimum requirements =
 
 * WordPress 6.4 or later
-* WooCommerce 8.8 or later
+* WooCommerce 8.8 or later, installed and active
+* PHP 7.4 or later
+* An API key or access token for one of the providers listed under External services
 
-= AUTOMATIC INSTALLATION =
+= Automatic installation =
 
-Automatic installation is the easiest option as WordPress handles the file transfers itself and you don’t even need to leave your web browser. To do an automatic install of WooReer, log in to your WordPress admin panel, navigate to the Plugins menu and click Add New.
+Go to Plugins > Add New Plugin, search for WooReer, click Install Now and then Activate.
 
-In the search field type “WooReer” and click Search Plugins. You can install it by simply clicking Install Now. After clicking that link you will be asked if you’re sure you want to install the plugin. Click yes and WordPress will automatically complete the installation. After the installation has finished, click the ‘activate plugin’ link.
+= Manual installation =
 
-= MANUAL INSTALLATION =
+Go to Plugins > Add New Plugin > Upload Plugin, select the WooReer ZIP file, click Install Now and then Activate Plugin.
 
-1. Download the plugin zip file to your computer
-1. Go to the WordPress admin panel menu Plugins > Add New
-1. Choose upload
-1. Upload the plugin zip file, the plugin will now be installed
-1. After the installation has finished, click the ‘activate plugin’ link
+= Quick start =
+
+1. Open WooCommerce > Settings > Shipping > Shipping zones. Edit the zone that covers your delivery area or create one.
+2. Click Add shipping method, select WooReer and open its settings.
+3. Under General, choose Kilometer for this example. Enable Show Distance Info if you want customers to see the distance.
+4. Under Distance Calculator API Settings, select your provider, enter its credentials and choose a travel mode or routing profile.
+5. Under Store Location Settings, enter the latitude and longitude of your dispatch point.
+6. Under Total Cost, keep Flat: Maximum for this example.
+7. Under Table Rates Settings, add a row with Max Distance set to 20 and Distance Rate set to 2. Save the row and the shipping method.
+8. Add a physical product to the cart. Test checkout with an address inside the limit and another beyond it. In a store using dollars, a 10 km route should cost $20 before tax or adjustments.
 
 == Frequently Asked Questions ==
 
-= Does it work with the WooCommerce Cart and Checkout blocks? =
+= Is WooReer free? =
 
-Yes. WooReer declares compatibility with the Cart and Checkout blocks and works with the classic shortcode-based pages too. The classic Cart calculator can estimate shipping without a street address. If your Cart block shows "Shipping will be calculated at checkout", enter your address on the Checkout page to see rates.
+Yes. Your mapping provider may charge for API requests.
 
-= Where can I get support or report a bug? =
+= Do I need a Google Maps API key? =
 
-You can create a support ticket at plugin support forum:
+Only if you choose Google Maps. You can use Mapbox, DistanceMatrix.ai, Geoapify or HERE instead.
 
-* [Plugin Support Forum](https://wordpress.org/support/plugin/wcsdm)
+= Which provider should I choose? =
 
-= Can I contribute to developing this plugin? =
+Compare the routing options above, then test a few familiar deliveries. Check whether the provider recognizes local addresses and returns routes your drivers would use. Include geocoding requests when estimating costs.
 
-I always welcome and encourage contributions to this plugin. Please visit the plugin GitHub repository:
+= Does WooReer use driving distance or straight-line distance? =
 
-* [Plugin GitHub Repository](https://github.com/sofyansitorus/WooCommerce-Shipping-Distance-Matrix)
+WooReer uses the route distance returned by your provider. Choose driving for road deliveries. Depending on the provider, you can also select walking, cycling or other travel modes.
+
+= Can I use WooReer for food, flower or furniture delivery? =
+
+Yes. For example, a restaurant can limit deliveries to nearby addresses, a florist can offer free delivery on larger orders and a furniture store can charge a higher rate for bulky items using shipping classes.
+
+= Can I charge per mile instead of per kilometer? =
+
+Yes. Choose Mile under Distance Units. Review Max Distance and Distance Rate in every row when changing units.
+
+= How do I offer free delivery nearby? =
+
+Set Distance Rate to 0 for the shortest distance range. Check for shipping class overrides, minimum fees and surcharges that could still add a charge.
+
+= How do I limit my delivery area? =
+
+Set Max Distance on every row to your delivery limit or less. The limit includes the exact distance you enter. Other WooCommerce shipping methods can still offer rates.
+
+= Can I charge different rates for different shipping classes? =
+
+Yes. Edit a row and enter a rate under Per Shipping Class Rates. Leave a class rate blank to use the row's Distance Rate.
+
+= What is the difference between flat and progressive totals? =
+
+Flat uses the highest, lowest or average item shipping cost. Progressive adds costs per shipping class, per product or per piece. For example, if three identical items each cost $4 to deliver, Flat: Maximum gives $4 and Progressive: Per Piece gives $12.
+
+= Does WooReer work with Cart and Checkout blocks? =
+
+Yes. Cart estimates can use a partial address. If the Cart block says shipping will be calculated at checkout, enter the full address at checkout. Checkout still checks the required address fields.
+
+= Why is WooReer missing at checkout? =
+
+Check that WooReer is enabled in the matching shipping zone and that the address meets the Checkout Fields requirements. Confirm that a row covers the distance, order amount and quantity. If the rate is still missing, turn on Enable Log, retry checkout and check WooCommerce > Status > Logs for API errors.
+
+= Why does the distance look wrong? =
+
+Check the store latitude and longitude, distance units, travel mode and route preferences. Compare the same route using the full delivery address. If Round Up Distance is enabled, a 3.1 km route becomes 4 km.
+
+= Does WooReer share customer addresses? =
+
+Yes. WooReer sends the available delivery address to your chosen provider to calculate shipping. See External services for the data sent and each provider's privacy policy.
+
+= Where can I get help or report a bug? =
+
+Visit the [support forum](https://wordpress.org/support/plugin/wcsdm/). Include your provider, plugin version and steps to reproduce the issue. Remove credentials and customer information from any logs or screenshots.
+
+= How can I contribute? =
+
+Visit the [WooReer GitHub repository](https://github.com/sofyansitorus/WooCommerce-Shipping-Distance-Matrix) to review the code or propose changes.
 
 == Screenshots ==
 
-1. General Settings
-2. Distance Calculator API Settings
-3. Store Location Settings
-4. Total Cost Settings
-5. Table Rates Settings
-6. Edit Rate Item
-7. Add New Rate Item
+1. Choose miles or kilometers and show the distance to customers.
+2. Select a distance provider and configure its routing options.
+3. Enter the coordinates of your store or dispatch point.
+4. Choose how to combine shipping costs and apply fees or discounts.
+5. Review the distance limits and prices in your rate table.
+6. Edit an existing rate's conditions and shipping class prices.
+7. Add a new rate for another delivery range.
 
 == Changelog ==
+
+= 3.2.1 =
+
+* Fix - Setting Tax Status to None now prevents WooCommerce from charging tax on this shipping method.
+* Fix - Per Piece now counts every unit when the same product appears on multiple cart lines, such as items with different customizations.
+* Fix - Entering 0.00 now disables Maximum Charge and Max Cart Subtotal just like entering 0. Previously, 0.00 could make shipping free or hide a matching rate.
+* Enhancement - Clarified setting names, descriptions and tooltips, including how individual rates inherit shipping costs. API provider options now use readable labels.
+* Enhancement - Table Rates and the rate editor now show the selected distance unit (km or mi) next to distance limits and rates.
+* Enhancement - Selecting None for Surcharge Type or Discount Type hides the corresponding amount in Shipping Cost settings and the rate editor. Switching back restores the entered amount.
+* Enhancement - Table Rates now shows an Order column only when rates share the same maximum distance. Use the stacked arrows to change which matching rate takes priority.
+* Enhancement - Improved keyboard navigation, tooltips and the Table Rates layout on small screens.
+* Enhancement - Updated the plugin title to highlight distance-based shipping for WooCommerce.
+* Documentation - Added a quick start guide, pricing examples, a provider comparison and privacy information to the README. Expanded the FAQs and clarified screenshot captions.
 
 = 3.2.0 =
 

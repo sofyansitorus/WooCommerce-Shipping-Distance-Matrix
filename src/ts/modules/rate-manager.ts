@@ -1,4 +1,5 @@
 import { CONSTANTS } from "./constants";
+import { initCostFields } from "./cost-fields";
 import { ModalManager } from "./modal-manager";
 import jQuery from "jquery";
 
@@ -17,130 +18,110 @@ interface Fields {
 }
 
 export class RateManager {
-	private modalManager: ModalManager;
-
-	constructor() {
-		this.modalManager = new ModalManager();
-	}
+	private readonly modalManager = new ModalManager();
+	private readonly $table = jQuery("#wcsdm-table--table_rates--dummy");
 
 	init(): void {
-		this.sortRates();
-		this.setRateRowsNumber();
-		this.setupEventListeners();
-	}
-
-	private setupEventListeners(): void {
-		this.setupEventListenerAddRate();
-		this.setupEventListenerEditRate();
-		this.setupEventListenerDeleteRate();
-		this.setupEventListenerMoveRate();
-	}
-
-	private setupEventListenerAddRate(): void {
-		jQuery('.wcsdm-rate-action--add').on("click", (event) =>
-			this.handleAddRateClick(event),
+		this.updateRows();
+		this.updateDistanceLabels(this.$table);
+		jQuery("#woocommerce_wcsdm_distance_unit").on("change", () =>
+			this.updateDistanceLabels(this.$table),
 		);
+
+		this.$table
+			.on("click", ".wcsdm-rate-action--add", (event) =>
+				this.handleAddRateClick(event),
+			)
+			.on("click", ".wcsdm-rate-action--edit", (event) =>
+				this.handleEditRateClick(event),
+			)
+			.on("click", ".wcsdm-rate-action--delete", (event) =>
+				this.handleDeleteRateClick(event),
+			)
+			.on("click", ".wcsdm-rate-action--move-up", (event) =>
+				this.handleMoveRateClick(event, "up"),
+			)
+			.on("click", ".wcsdm-rate-action--move-down", (event) =>
+				this.handleMoveRateClick(event, "down"),
+			);
 	}
 
-	private setupEventListenerEditRate(): void {
-		jQuery('.wcsdm-rate-action--edit')
-			.off("click")
-			.on("click", (event) => this.handleEditRateClick(event));
+	private updateDistanceLabels($container: JQuery): void {
+		const unit = jQuery("#woocommerce_wcsdm_distance_unit").val();
+		if (unit !== "km" && unit !== "mi") {
+			return;
+		}
+
+		const $labels = $container.find(
+			'.wcsdm-col--max_distance .label-text, .wcsdm-col--rate_class_0 .label-text, ' +
+				'label[for="woocommerce_wcsdm_fake--field--max_distance"], ' +
+				'label[for^="woocommerce_wcsdm_fake--field--rate_class_"]',
+		);
+		$labels.find(".wcsdm-distance-unit").remove();
+		$labels.append(jQuery("<span>", { class: "wcsdm-distance-unit", text: ` (${unit})` }));
 	}
 
-	private setupEventListenerDeleteRate(): void {
-		jQuery('.wcsdm-rate-action--delete')
-			.off("click")
-			.on("click", (event) => this.handleDeleteRateClick(event));
-	}
-
-	private setupEventListenerMoveRate(): void {
-		this.setupEventListenerMoveRateUp();
-		this.setupEventListenerMoveRateDown();
-	}
-
-	private setupEventListenerMoveRateUp(): void {
-		const $links = jQuery(".wcsdm-rate-action--move-up");
-
-		$links.each((index, link) => {
-			const $link = jQuery(link);
-			const $row = $link.closest("tr");
-			const $prevRow = $row.prev("tr");
-
-			const currentMaxDistanceInput = $row.find("input[data-key='max_distance']");
-			const prevRowMaxDistanceInput = $prevRow.find("input[data-key='max_distance']");
-
-			jQuery(link).off("click.up");
-
-			if (currentMaxDistanceInput.val() !== prevRowMaxDistanceInput.val()) {
-				$link.addClass("wcsdm-disabled");
-			} else {
-				$link.removeClass("wcsdm-disabled");
-
-				jQuery(link).on("click.up", (event) => {
-					this.handleMoveRateClick(event, "up");
-				});
-			}
-		});
-	}
-
-	private setupEventListenerMoveRateDown(): void {
-		const $links = jQuery(".wcsdm-rate-action--move-down");
-
-		$links.each((index, link) => {
-			const $link = jQuery(link);
-			const $row = $link.closest("tr");
-			const $nextRow = $row.next("tr");
-
-			const currentMaxDistanceInput = $row.find("input[data-key='max_distance']");
-			const nextRowMaxDistanceInput = $nextRow.find("input[data-key='max_distance']");
-
-			jQuery(link).off("click.down");
-
-			if (currentMaxDistanceInput.val() !== nextRowMaxDistanceInput.val()) {
-				$link.addClass("wcsdm-disabled");
-			} else {
-				$link.removeClass("wcsdm-disabled");
-
-				jQuery(link).on("click.down", (event) => {
-					this.handleMoveRateClick(event, "down");
-				});
-			}
-		});
-	}
-
-	private handleMoveRateClick(event: JQuery.ClickEvent, direction: "up" | "down"): void {
-		event.preventDefault();
-		event.stopPropagation();
-
+	private handleMoveRateClick(
+		event: JQuery.ClickEvent,
+		direction: "up" | "down",
+	): void {
 		const $button = jQuery(event.currentTarget);
-		if ($button.hasClass("wcsdm-disabled")) {
+		if ($button.prop("disabled")) {
 			return;
 		}
 
 		const $row = $button.closest("tr");
-		const $targetRow = direction === "up" ? $row.prev("tr") : $row.next("tr");
-
-		if ($targetRow.length) {
-			if (direction === "up") {
-				$row.insertBefore($targetRow);
-			} else {
-				$row.insertAfter($targetRow);
-			}
+		if (direction === "up") {
+			$row.insertBefore($row.prev());
+		} else {
+			$row.insertAfter($row.next());
 		}
 
-		this.setRateRowsNumber();
-		this.setupEventListenerMoveRate();
+		this.updateRows();
+		const $focus = $button.prop("disabled")
+			? $row.find(".wcsdm-rate-order button:enabled")
+			: $button;
+		$focus.trigger("focus");
 	}
 
-	private setRateRowsNumber(): void {
-		const $rows = jQuery("#wcsdm-table--table_rates--dummy tbody tr");
+	private updateRows(): void {
+		const $body = this.$table.find("tbody");
+		const rows = $body
+			.children("tr")
+			.toArray()
+			.map((row) => {
+				const $row = jQuery(row);
+				const value = $row.find("input[data-key='max_distance']").val();
+				return { $row, distance: Number(value) || 0 };
+			});
 
-		$rows.each(function (this: HTMLElement, index: number) {
-			const $row = jQuery(this);
-			const $col = $row.find("td.wcsdm-col--row_number");
-			$col.text((index + 1).toString());
+		// Stable sorting preserves manual priority within each distance group.
+		if (
+			rows.some(({ distance }, i) => i > 0 && distance < rows[i - 1].distance)
+		) {
+			rows.sort((a, b) => a.distance - b.distance);
+			$body.append(rows.map(({ $row }) => $row[0]));
+		}
+
+		let showOrder = false;
+		rows.forEach(({ $row, distance }, index) => {
+			const canMoveUp = distance > 0 && distance === rows[index - 1]?.distance;
+			const canMoveDown =
+				distance > 0 && distance === rows[index + 1]?.distance;
+			const hasTie = canMoveUp || canMoveDown;
+
+			showOrder ||= hasTie;
+			$row.find(".wcsdm-col--row_number").text(String(index + 1));
+			$row.find(".wcsdm-rate-order").prop("hidden", !hasTie);
+			$row.find(".wcsdm-rate-action--move-up").prop("disabled", !canMoveUp);
+			$row.find(".wcsdm-rate-action--move-down").prop("disabled", !canMoveDown);
 		});
+
+		this.$table.find(".wcsdm-col--order").prop("hidden", !showOrder);
+		const columnCount = this.$table.find(
+			"thead .wcsdm-col:not([hidden])",
+		).length;
+		this.$table.find("tfoot td").prop("colSpan", columnCount);
 	}
 
 	private handleAddRateClick(event: JQuery.ClickEvent): void {
@@ -151,58 +132,39 @@ export class RateManager {
 		const title = $button.attr("title");
 		const fields = $button.data("fields") as Fields;
 
-		// Ensure modalData is a complete object
-		const modalData = {
-			title,
-			fields,
-		};
-
-		const $modal = this.modalManager.renderModal(
-			CONSTANTS.TEMPLATES.ADD_RATE,
-			modalData,
-			($modal) => this.handleAddRateConfirm($modal),
-		);
-
-		if ($modal) {
-			Object.entries(fields).forEach(([key, fieldData]) => {
-				const $field = $modal.find(`#woocommerce_wcsdm_fake--field--${key}`);
-
-				if ($field.length) {
-					$field.val(fieldData.value).trigger("change");
-				}
-			});
-		}
+		this.openRateModal(title, fields);
 	}
 
-	private sortRates(): void {
-		const $tableRate = jQuery("#wcsdm-table--table_rates--dummy");
-		const $tableRateBody = $tableRate.find("tbody");
-		const $rows = $tableRateBody.find("tr");
+	private openRateModal(
+		title: string | undefined,
+		fields: Fields,
+		rowIndex: number | null = null,
+	): void {
+		const $modal = this.modalManager.renderModal(
+			CONSTANTS.TEMPLATES.ADD_RATE,
+			{ title, fields },
+			($modal) => this.handleAddRateConfirm($modal, rowIndex),
+		);
 
-		const sortedByMaxDistance = $rows.toArray().sort((a, b) => {
-			const $inputA = jQuery(a).find<HTMLInputElement>(
-				"input[data-key='max_distance']",
-			);
+		if (!$modal) {
+			return;
+		}
 
-			const $inputB = jQuery(b).find<HTMLInputElement>(
-				"input[data-key='max_distance']",
-			);
-
-			const maxDistanceA = parseFloat($inputA.val() ?? "0") || 0;
-			const maxDistanceB = parseFloat($inputB.val() ?? "0") || 0;
-
-			return maxDistanceA - maxDistanceB;
+		Object.entries(fields).forEach(([key, fieldData]) => {
+			$modal
+				.find(`#woocommerce_wcsdm_fake--field--${key}`)
+				.val(fieldData.value)
+				.trigger("change");
 		});
-
-		$tableRateBody.empty().append(sortedByMaxDistance);
+		this.updateDistanceLabels($modal);
+		initCostFields($modal);
 	}
 
 	private handleAddRateConfirm(
 		$modal: JQuery,
 		rowIndex: number | null = null,
 	): void {
-		const $tableRate = jQuery("#wcsdm-table--table_rates--dummy");
-		const $tableRateBody = $tableRate.find("tbody");
+		const $tableRateBody = this.$table.find("tbody");
 		const $form = $modal.find("form");
 		const formEntries = $form.serializeArray() as FormEntry[];
 
@@ -234,17 +196,10 @@ export class RateManager {
 		if (rowIndex === null) {
 			jQuery(html).appendTo($tableRateBody);
 		} else {
-			const $rowTarget = $tableRateBody.find("tr").eq(rowIndex);
-
-			$rowTarget.after(html);
-			$rowTarget.remove();
+			$tableRateBody.children("tr").eq(rowIndex).replaceWith(html);
 		}
 
-		this.sortRates();
-		this.setRateRowsNumber();
-		this.setupEventListenerEditRate();
-		this.setupEventListenerDeleteRate();
-		this.setupEventListenerMoveRate();
+		this.updateRows();
 
 		this.modalManager.closeModal();
 	}
@@ -275,27 +230,7 @@ export class RateManager {
 				return acc;
 			}, {});
 
-		// Ensure modalData is a complete object
-		const modalData = {
-			title,
-			fields,
-		};
-
-		const $modal = this.modalManager.renderModal(
-			CONSTANTS.TEMPLATES.ADD_RATE,
-			modalData,
-			($modal) => this.handleAddRateConfirm($modal, rowIndex),
-		);
-
-		if ($modal) {
-			Object.entries(fields).forEach(([key, fieldData]) => {
-				const $field = $modal.find(`#woocommerce_wcsdm_fake--field--${key}`);
-
-				if ($field.length) {
-					$field.val(fieldData.value).trigger("change");
-				}
-			});
-		}
+		this.openRateModal(title, fields, rowIndex);
 	}
 
 	private handleDeleteRateClick(event: JQuery.ClickEvent): void {
@@ -321,8 +256,7 @@ export class RateManager {
 	private handleDeleteRateConfirm($button: JQuery): void {
 		$button.closest("tr").remove();
 		this.modalManager.closeModal();
-		this.setRateRowsNumber();
-		this.setupEventListenerMoveRate();
+		this.updateRows();
 	}
 
 	private generateDummyText($field: JQuery, value: string): string {

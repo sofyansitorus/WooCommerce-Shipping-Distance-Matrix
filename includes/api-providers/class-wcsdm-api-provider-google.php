@@ -69,7 +69,7 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 			'api_key'           => array(
 				'title'                   => __( 'API Key', 'wcsdm' ),
 				'type'                    => 'text',
-				'description'             => __( 'API key with Routes API enabled.', 'wcsdm' ),
+				'description'             => __( 'Enter a Google Maps Platform key with the Routes API enabled.', 'wcsdm' ),
 				'default'                 => '',
 				'is_required'             => true,
 				'documentation'           => 'https://developers.google.com/maps/documentation/routes/get-api-key',
@@ -81,14 +81,14 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 			'travel_mode'       => array(
 				'title'                  => __( 'Travel Mode', 'wcsdm' ),
 				'type'                   => 'select',
-				'description'            => __( 'Specify the mode of travel.', 'wcsdm' ),
+				'description'            => __( 'Choose the travel mode used for deliveries.', 'wcsdm' ),
 				'default'                => 'DRIVE',
 				'options'                => array(
-					'DRIVE'       => 'DRIVE',       // Standard automobile routing.
-					'BICYCLE'     => 'BICYCLE',     // Bicycle-friendly routes.
-					'WALK'        => 'WALK',        // Pedestrian routes.
-					'TWO_WHEELER' => 'TWO_WHEELER', // Motorcycle/scooter routing.
-					'TRANSIT'     => 'TRANSIT',     // Public transportation routes.
+					'DRIVE'       => __( 'Driving', 'wcsdm' ),
+					'BICYCLE'     => __( 'Cycling', 'wcsdm' ),
+					'WALK'        => __( 'Walking', 'wcsdm' ),
+					'TWO_WHEELER' => __( 'Motorcycle or scooter', 'wcsdm' ),
+					'TRANSIT'     => __( 'Public transit', 'wcsdm' ),
 				),
 				'documentation'          => 'https://developers.google.com/maps/documentation/routes/reference/rest/v2/RouteTravelMode',
 
@@ -97,14 +97,14 @@ class Wcsdm_API_Provider_Google extends Wcsdm_API_Provider_Base {
 			),
 			// Route Avoidances - Features to avoid when calculating routes.
 			'route_avoidancess' => array(
-				'title'                        => __( 'Route Avoidances', 'wcsdm' ),
+				'title'                        => __( 'Features to Avoid', 'wcsdm' ),
 				'type'                         => 'multiselect',
-				'description'                  => __( 'Specify route features to avoid.', 'wcsdm' ),
+				'description'                  => __( 'Select route features to avoid when possible.', 'wcsdm' ),
 				'options'                      => array(
-					'avoidTolls'    => 'avoidTolls',    // Avoid toll roads.
-					'avoidHighways' => 'avoidHighways', // Avoid highways/freeways.
-					'avoidFerries'  => 'avoidFerries',  // Avoid ferry crossings.
-					'avoidIndoor'   => 'avoidIndoor',   // Avoid indoor navigation.
+					'avoidTolls'    => __( 'Tolls', 'wcsdm' ),
+					'avoidHighways' => __( 'Highways', 'wcsdm' ),
+					'avoidFerries'  => __( 'Ferries', 'wcsdm' ),
+					'avoidIndoor'   => __( 'Indoor routes', 'wcsdm' ),
 				),
 				'select_buttons'               => true,
 				'documentation'                => 'https://developers.google.com/maps/documentation/routes/reference/rest/v2/RouteModifiers',

@@ -109,6 +109,25 @@ class Test_Wcsdm_Rate_Cost extends Wcsdm_Unit_Test_Case {
 		$this->assertEqualsWithDelta( (float) $expected, (float) $this->cost( $method, $row, $package ), 0.0001 );
 	}
 
+	public function test_per_piece_counts_separate_lines_of_the_same_product():void {
+		$method  = $this->create_method( array( 'total_cost_type' => 'progressive__per_piece' ) );
+		$row     = $this->rate_row( 100, 1 );
+		$product = $this->create_product();
+
+		// Customizations can split the same product into distinct package lines.
+		$package = array(
+			'contents' => array(
+				array( 'data' => $product, 'quantity' => 1 ),
+				array( 'data' => $product, 'quantity' => 2 ),
+			),
+		);
+
+		$this->assertEqualsWithDelta( 30, (float) $this->cost( $method, $row, $package ), 0.0001 );
+
+		$row['total_cost_type'] = 'progressive__per_product';
+		$this->assertEqualsWithDelta( 10, (float) $this->cost( $method, $row, $package ), 0.0001 );
+	}
+
 	public function test_row_total_cost_type_inherit_uses_instance():void {
 		list( $method, $row, $package ) = $this->mixed_cart_setup(
 			array( 'total_cost_type' => 'flat__lowest' ),
@@ -229,6 +248,11 @@ class Test_Wcsdm_Rate_Cost extends Wcsdm_Unit_Test_Case {
 			'surcharge before discount'          => array( $sf + $df + array( 'surcharge' => '10', 'discount' => '5' ), array(), '25' ),
 			'instance min cost raises'           => array( array( 'min_cost' => '50' ), array(), '50' ),
 			'instance max cost caps'             => array( array( 'max_cost' => '10' ), array(), '10' ),
+			'instance decimal zero disables cap' => array( array( 'max_cost' => '0.00' ), array(), '20' ),
+			'blank row inherits cap'             => array( array( 'max_cost' => '10' ), array( 'max_cost' => '' ), '10' ),
+			'row zero disables cap'              => array( array( 'max_cost' => '10' ), array( 'max_cost' => '0' ), '20' ),
+			'row decimal zero disables cap'      => array( array( 'max_cost' => '10' ), array( 'max_cost' => '0.00' ), '20' ),
+			'fractional cap applies'             => array( array(), array( 'max_cost' => '0.50' ), '0.50' ),
 			'row min cost overrides'             => array( array( 'min_cost' => '50' ), array( 'min_cost' => '30' ), '30' ),
 			'row max cost overrides'             => array( array( 'max_cost' => '10' ), array( 'max_cost' => '15' ), '15' ),
 			'min cost applied after discount'    => array( $df + array( 'discount' => '15', 'min_cost' => '10' ), array(), '10' ),
