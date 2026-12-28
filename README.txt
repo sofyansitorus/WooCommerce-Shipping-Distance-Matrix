@@ -187,6 +187,7 @@ Visit the [WooReer GitHub repository](https://github.com/sofyansitorus/WooCommer
 
 = 3.2.1 =
 
+* Enhancement - Selecting None for Surcharge Type or Discount Type hides the corresponding amount in Total Cost settings and the rate editor. Switching back restores the entered amount.
 * Enhancement - Table Rates now shows an Order column only when rates share the same maximum distance. Use the stacked arrows to change which matching rate takes priority.
 * Enhancement - Improved keyboard navigation, tooltips and the Table Rates layout on small screens.
 * Enhancement - Updated the plugin title to highlight distance-based shipping for WooCommerce.
