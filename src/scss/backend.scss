@@ -30,7 +30,7 @@
 
 		&:not(:last-of-type, :only-of-type) {
 			border-right: 1px solid rgb(195, 196, 199) !important;
-			border-spacing: 0px !important;
+			border-spacing: 0 !important;
 		}
 
 		&--row_number {
@@ -257,54 +257,6 @@
 			}
 		}
 
-		// Modal footer
-		&-footer {
-
-			&-actions {
-				padding: 16px 24px 20px;
-				border-top: 1px solid #e1e5e9;
-				background: #f8f9fa;
-				display: flex;
-				justify-content: flex-end;
-				gap: 12px;
-				flex-shrink: 0;
-
-				// Single button layout
-				&.wcsdm-modal-footer--single {
-					justify-content: center;
-				}
-
-				// Two buttons layout
-				&.wcsdm-modal-footer--dual {
-					justify-content: space-between;
-
-					.wcsdm-modal-btn--secondary {
-						order: 1;
-					}
-
-					.wcsdm-modal-btn--primary {
-						order: 2;
-					}
-				}
-
-				@media (max-width: 480px) {
-					padding: 12px 20px 16px;
-					flex-direction: column;
-					gap: 8px;
-
-					&.wcsdm-modal-footer--dual {
-						flex-direction: column;
-
-						.wcsdm-modal-btn--secondary,
-						.wcsdm-modal-btn--primary {
-							order: unset;
-							width: 100%;
-						}
-					}
-				}
-			}
-		}
-
 		// Modal buttons
 		&-btn {
 			padding: 8px 16px;
@@ -424,10 +376,60 @@
 				font-size: 16px; // Prevent zoom on iOS
 			}
 		}
+
+		// Modal footer
+		&-footer {
+
+			&-actions {
+				padding: 16px 24px 20px;
+				border-top: 1px solid #e1e5e9;
+				background: #f8f9fa;
+				display: flex;
+				justify-content: flex-end;
+				gap: 12px;
+				flex-shrink: 0;
+
+				// Single button layout
+				&.wcsdm-modal-footer--single {
+					justify-content: center;
+				}
+
+				// Two buttons layout
+				&.wcsdm-modal-footer--dual {
+					justify-content: space-between;
+
+					.wcsdm-modal-btn--secondary {
+						order: 1;
+					}
+
+					.wcsdm-modal-btn--primary {
+						order: 2;
+					}
+				}
+
+				@media (max-width: 480px) {
+					padding: 12px 20px 16px;
+					flex-direction: column;
+					gap: 8px;
+
+					&.wcsdm-modal-footer--dual {
+						flex-direction: column;
+
+						.wcsdm-modal-btn--secondary,
+						.wcsdm-modal-btn--primary {
+							order: unset;
+							width: 100%;
+						}
+					}
+				}
+			}
+		}
 	}
 
 	@media screen and (max-width: 782px) {
+
 		&-col {
+
 			&:not(&--persistent) {
 				display: none !important;
 			}
@@ -439,7 +441,9 @@
 	}
 
 	@media screen and (max-width: 1110px) {
+
 		&-col--location--head {
+
 			.woocommerce-help-tip {
 				display: none !important;
 			}
