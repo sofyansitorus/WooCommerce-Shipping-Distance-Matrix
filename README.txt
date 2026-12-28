@@ -187,7 +187,12 @@ Visit the [WooReer GitHub repository](https://github.com/sofyansitorus/WooCommer
 
 = 3.2.1 =
 
-* Enhancement - Selecting None for Surcharge Type or Discount Type hides the corresponding amount in Total Cost settings and the rate editor. Switching back restores the entered amount.
+* Fix - Setting Tax Status to None now prevents WooCommerce from charging tax on this shipping method.
+* Fix - Per Piece now counts every unit when the same product appears on multiple cart lines, such as items with different customizations.
+* Fix - Entering 0.00 now disables Maximum Charge and Max Cart Subtotal just like entering 0. Previously, 0.00 could make shipping free or hide a matching rate.
+* Enhancement - Clarified setting names, descriptions and tooltips, including how individual rates inherit shipping costs. API provider options now use readable labels.
+* Enhancement - Table Rates and the rate editor now show the selected distance unit (km or mi) next to distance limits and rates.
+* Enhancement - Selecting None for Surcharge Type or Discount Type hides the corresponding amount in Shipping Cost settings and the rate editor. Switching back restores the entered amount.
 * Enhancement - Table Rates now shows an Order column only when rates share the same maximum distance. Use the stacked arrows to change which matching rate takes priority.
 * Enhancement - Improved keyboard navigation, tooltips and the Table Rates layout on small screens.
 * Enhancement - Updated the plugin title to highlight distance-based shipping for WooCommerce.
