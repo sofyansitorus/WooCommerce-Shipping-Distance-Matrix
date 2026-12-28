@@ -40,6 +40,10 @@
 			white-space: nowrap;
 			text-align: center !important;
 
+			&.wcsdm-col--location--head {
+				font-weight: 400;
+			}
+
 			&[hidden] {
 				display: none !important;
 			}
