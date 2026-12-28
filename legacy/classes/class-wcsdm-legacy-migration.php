@@ -53,61 +53,63 @@ abstract class Wcsdm_Legacy_Migration {
 	}
 
 	/**
-	 * Get migration options data to update
+	 * Plan renames together because a single source can populate several settings.
+	 * Keep the source if any destination conflicts or cannot be converted.
+	 *
+	 * @return array{update: array, delete: array}
+	 */
+	public function get_option_changes() {
+		$updates = array();
+		$copied  = array();
+
+		if ( ! $this->wc_shipping instanceof WC_Shipping_Method || ! is_array( $this->wc_shipping->instance_settings ) ) {
+			return array(
+				'update' => array(),
+				'delete' => array(),
+			);
+		}
+
+		foreach ( $this->get_options_pair() as $destination => $source ) {
+			$value = $this->get_old_option( $source, $destination );
+
+			if ( is_wp_error( $value ) ) {
+				$copied[ $source ] = false;
+				continue;
+			}
+
+			// An explicitly empty destination is still a merchant setting.
+			if ( ! array_key_exists( $destination, $this->wc_shipping->instance_settings ) ) {
+				$updates[ $destination ] = $value;
+			} elseif ( $this->get_new_option( $destination, $source ) !== $value ) {
+				$copied[ $source ] = false;
+				continue;
+			}
+
+			$copied[ $source ] = $copied[ $source ] ?? true;
+		}
+
+		return array(
+			'update' => $updates,
+			'delete' => array_keys( array_filter( $copied ) ),
+		);
+	}
+
+	/**
+	 * Get migration options data to update.
 	 *
 	 * @return array
 	 */
 	public function get_update_options() {
-		if ( ! $this->wc_shipping instanceof WC_Shipping_Method ) {
-			return array();
-		}
-
-		$options_pair = $this->get_options_pair();
-
-		if ( ! $options_pair ) {
-			return array();
-		}
-
-		$update_options = array();
-
-		foreach ( $options_pair as $option_new => $option_old ) {
-			if ( $option_old ) {
-				$option_old_value = $this->get_old_option( $option_old, $option_new );
-
-				if ( is_wp_error( $option_old_value ) ) {
-					continue;
-				}
-			}
-
-			$option_new_value = $this->get_new_option( $option_new, $option_old );
-
-			if ( is_wp_error( $option_new_value ) ) {
-				continue;
-			}
-
-			$update_options[ $option_new ] = $option_old_value;
-		}
-
-		return $update_options;
+		return $this->get_option_changes()['update'];
 	}
 
 	/**
-	 * Get migration options keys data to delete
+	 * Get migration option keys safe to delete.
 	 *
 	 * @return array
 	 */
 	public function get_delete_options() {
-		if ( ! $this->wc_shipping instanceof WC_Shipping_Method ) {
-			return array();
-		}
-
-		$options_pair = $this->get_options_pair();
-
-		if ( ! $options_pair ) {
-			return array();
-		}
-
-		return array_values( $options_pair );
+		return $this->get_option_changes()['delete'];
 	}
 
 	/**

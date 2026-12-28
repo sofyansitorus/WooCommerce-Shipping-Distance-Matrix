@@ -97,8 +97,20 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 		$data_version_option_key = 'wcsdm_data_version_' . $this->get_instance_id();
 
 		$data_version = get_option( $data_version_option_key );
+		$settings_key = $this->get_instance_option_key();
+		$settings     = get_option( $settings_key );
 
-		if ( $data_version && version_compare( WCSDM_DATA_VERSION, $data_version, '<=' ) ) {
+		// Never persist WooCommerce defaults in place of absent or malformed settings.
+		if ( ! is_array( $settings ) || ( isset( $settings['data_version'] ) && ! is_string( $settings['data_version'] ) ) ) {
+			return;
+		}
+
+		// A resaved instance can have a newer version than its legacy marker.
+		if ( ! empty( $settings['data_version'] ) && version_compare( $settings['data_version'], (string) $data_version, '>' ) ) {
+			$data_version = $settings['data_version'];
+		}
+
+		if ( $data_version && version_compare( $data_version, WCSDM_DATA_VERSION, '>=' ) ) {
 			return;
 		}
 
@@ -120,42 +132,35 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 			$migrations[ $migration_class_name ] = $migration;
 		}
 
-		if ( $migrations ) {
-			usort( $migrations, array( $this, 'sort_version' ) );
+		if ( ! $migrations ) {
+			return;
+		}
 
-			if ( ! $this->instance_settings ) {
-				$this->init_instance_settings();
+		usort( $migrations, array( $this, 'sort_version' ) );
+
+		$this->instance_settings = $settings;
+
+		foreach ( $migrations as $migration ) {
+			$migration->set_instance( $this );
+			$changes = $migration->get_option_changes();
+			$next    = array_replace( $this->instance_settings, $changes['update'] );
+
+			foreach ( $changes['delete'] as $key ) {
+				unset( $next[ $key ] );
 			}
 
-			foreach ( $migrations as $migration ) {
-				$migration->set_instance( $this );
-
-				$migration_update_options = $migration->get_update_options();
-				$migration_delete_options = $migration->get_delete_options();
-
-				// Update the settings data.
-				if ( $migration_update_options || $migration_update_options ) {
-					$instance_settings = $this->instance_settings;
-
-					if ( $migration_update_options ) {
-						foreach ( $migration_update_options as $key => $value ) {
-							$instance_settings[ $key ] = $value;
-						}
-					}
-
-					if ( $migration_delete_options ) {
-						foreach ( $migration_delete_options as $key ) {
-							unset( $instance_settings[ $key ] );
-						}
-					}
-
-					if ( update_option( $this->get_instance_option_key(), $instance_settings, 'yes' ) ) {
-						$this->init_instance_settings();
-					}
+			// A retry after a failed version write may already have the desired settings.
+			if ( $next !== $this->instance_settings ) {
+				if ( ! update_option( $settings_key, $next ) || get_option( $settings_key ) !== $next ) {
+					return;
 				}
 
-				// Update the latest version migrated option.
-				update_option( $data_version_option_key, $$migration->get_version(), 'yes' );
+				$this->instance_settings = $next;
+			}
+
+			$version = $migration->get_version();
+			if ( ! update_option( $data_version_option_key, $version ) || get_option( $data_version_option_key ) !== $version ) {
+				return;
 			}
 		}
 	}

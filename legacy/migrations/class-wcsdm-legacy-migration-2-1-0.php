@@ -41,8 +41,8 @@ class Wcsdm_Legacy_Migration_2_1_0 extends Wcsdm_Legacy_Migration {
 	 */
 	protected function get_options_pair() {
 		return array(
-			'api_key'         => 'api_key_browser',
-			'api_key_picker'  => 'api_key_server',
+			'api_key'         => 'api_key_server',
+			'api_key_picker'  => 'api_key_browser',
 			'preferred_route' => 'prefered_route',
 		);
 	}
