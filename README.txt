@@ -3,9 +3,9 @@ Contributors: sofyansitorus
 Tags: woocommerce,distance-based-shipping,shipping-calculator,local-delivery,google-maps
 Donate link: https://www.buymeacoffee.com/sofyansitorus?utm_source=wooreer_plugin_page&utm_medium=referral
 Requires at least: 6.4
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.5
+Stable tag: 3.2.0
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -128,12 +128,17 @@ I always welcome and encourage contributions to this plugin. Please visit the pl
 
 = 3.2.0 =
 
-* Fix - Resolved an issue where "Percentage" surcharge and discount types were never applied to the shipping cost.
-* Fix - Resolved an issue where an empty or non-numeric store latitude/longitude passed validation on PHP 7.4.
-* Fix - Resolved an issue where HERE routes with more than one section (for example a car ferry) returned a distance that was too short.
+* Fix - Percentage surcharges and discounts now apply to shipping costs.
+* Fix - HERE distances now include every route section, including ferry crossings.
+* Fix - Store coordinates can no longer be empty or non-numeric on PHP 7.4.
 * Enhancement - Declared compatibility with the WooCommerce Cart and Checkout blocks.
-* Fix - Resolved an issue where the block-based shipping calculator required a street address when the Store API request came without a matching Referer header or from the Checkout block.
-* Dev - Added PHPUnit tests for the table rate rules, rate cost calculation and API provider responses.
+* Fix - Store API shipping estimates now work without a street address. Checkout keeps its own address requirements.
+* Enhancement - Settings validation now explains when changes were not saved and prompts you to add a shipping rate if the table is empty.
+* Fix - Legacy upgrades preserve existing settings and API keys and can resume after an interrupted save.
+* Fix - Restored shipping calculations for older stores with no recorded settings version.
+* Fix - Legacy per-item shipping now counts every cart line when the same product has different customizations.
+* Compatibility - Tested with WordPress 7.2 and WooCommerce 11.4.
+* Dev - Added automated tests for shipping rules, rate calculations, provider responses, Store API estimates and legacy upgrades.
 
 = 3.1.5 =
 
@@ -491,6 +496,10 @@ I always welcome and encourage contributions to this plugin. Please visit the pl
 * Feature - Set route restrictions: Avoid Tolls, Avoid Highways, Avoid Ferries, Avoid Indoor.
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Percentage surcharges and discounts now apply. Review your shipping rates after upgrading, as customers may see different shipping costs.
+
 = 2.1.0 =
 WARNING: Upgrading to version 2.1.0 has some breaking changes. Some settings data will be lost and re-setup the plugin after the upgrade is required. Please upgrade wisely and carefully.
 

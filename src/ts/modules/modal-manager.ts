@@ -2,7 +2,7 @@ import { CONSTANTS } from "./constants";
 import jQuery from "jquery";
 
 interface ModalData {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type ConfirmHandler = (modal: JQuery) => void;
