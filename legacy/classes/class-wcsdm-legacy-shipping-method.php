@@ -1464,7 +1464,7 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 							$costs = array();
 
 							foreach ( $progressive as $value ) {
-								$costs[ $value['product_id'] ] = $value['item_cost'] * $value['quantity'];
+								$costs[] = $value['item_cost'] * $value['quantity'];
 							}
 
 							$cost = array_sum( $costs );

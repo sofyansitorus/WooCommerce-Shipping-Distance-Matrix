@@ -246,12 +246,55 @@ class Test_Wcsdm_Legacy_Migrations extends Wcsdm_Unit_Test_Case {
 	 * @dataProvider historical_instances
 	 */
 	public function test_unversioned_checkout_migrates_and_quotes( array $legacy, float $expected ):void {
+		$package = $this->fill_cart( array( array( $this->create_product(), 2 ) ) );
+		$this->assert_historical_quote( $legacy, $package, $expected );
+	}
+
+	/**
+	 * @dataProvider legacy_cart_lines
+	 */
+	public function test_legacy_cart_lines( string $mode, array $quantities, float $expected ):void {
+		$product = $this->create_product();
+		foreach ( $quantities as $index => $quantity ) {
+			// Different engravings keep the same product on separate WooCommerce cart lines.
+			WC()->cart->add_to_cart( $product->get_id(), $quantity, 0, array(), array( 'engraving' => 'Name ' . $index ) );
+		}
+
+		$package = WC()->cart->get_shipping_packages()[0];
+		$this->assertCount( count( $quantities ), $package['contents'] );
+		$package['destination'] = array(
+			'country'   => 'US',
+			'state'     => 'CA',
+			'city'      => 'Palo Alto',
+			'postcode'  => '94301',
+			'address_1' => '100 University Ave',
+			'address_2' => '',
+		);
+
+		$legacy              = self::historical_instances()['1.4.7'][0];
+		$legacy['calc_type'] = $mode;
+		$this->assert_historical_quote( $legacy, $package, $expected );
+	}
+
+	public static function legacy_cart_lines():array {
+		// The fixture rounds to 13 km at 2 per km, plus a single base fee of 3.
+		return array(
+			'one line'       => array( 'per_item', array( 2 ), 55 ),
+			'split evenly'   => array( 'per_item', array( 1, 1 ), 55 ),
+			'larger first'   => array( 'per_item', array( 2, 1 ), 81 ),
+			'larger last'    => array( 'per_item', array( 1, 2 ), 81 ),
+			'per product'    => array( 'per_product', array( 1, 1 ), 29 ),
+			'per class'      => array( 'per_shipping_class', array( 1, 1 ), 29 ),
+			'per order'      => array( 'per_order', array( 1, 1 ), 29 ),
+		);
+	}
+
+	private function assert_historical_quote( array $legacy, array $package, float $expected ):void {
 		$legacy += array(
 			'origin_lat' => '37.42',
 			'origin_lng' => '-122.08',
 			'title'      => 'Delivery',
 		);
-		$package = $this->fill_cart( array( array( $this->create_product(), 2 ) ) );
 		$this->seed( $legacy );
 		delete_option( $this->version_key );
 		$this->assertFalse( get_option( $this->version_key ) );
