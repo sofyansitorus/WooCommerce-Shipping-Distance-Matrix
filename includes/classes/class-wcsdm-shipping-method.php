@@ -494,15 +494,12 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 			return null;
 		}
 
-		// During shipping calculator or cart page, address_1 and address_2 are not required.
-		// Override required fields accordingly.
-		if ( wcsdm_is_calc_shipping() || is_cart() ) {
-			if ( isset( $required_fields['address_1'] ) ) {
-				$required_fields['address_1'] = false;
-			}
+		// Store API estimates use the same address filters as the classic calculator.
+		$skip_street = wcsdm_is_calc_shipping() || is_cart();
 
-			if ( isset( $required_fields['address_2'] ) ) {
-				$required_fields['address_2'] = false;
+		foreach ( array( 'address_1', 'address_2' ) as $field ) {
+			if ( ! empty( $required_fields[ $field ] ) ) {
+				$required_fields[ $field ] = ! $skip_street && apply_filters( 'wcsdm_validate_address_field_' . $field, true );
 			}
 		}
 

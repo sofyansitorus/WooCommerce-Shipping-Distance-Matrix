@@ -49,6 +49,13 @@ class Wcsdm {
 	private static $instance = null;
 
 	/**
+	 * Whether each active REST callback is a shipping estimate, including nested requests.
+	 *
+	 * @var bool[]
+	 */
+	private $shipping_estimates = array();
+
+	/**
 	 * Get the singleton instance of the class.
 	 *
 	 * The object is created from within the class itself only if the class
@@ -131,7 +138,10 @@ class Wcsdm {
 		 * requests and disables address_1/address_2 validation to allow shipping estimation
 		 * with partial address data (typically city, state, postcode only).
 		 */
-		add_filter( 'rest_pre_dispatch', array( $this, 'maybe_skip_address_fields_validation' ), 10, 3 );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'maybe_skip_address_fields_validation' ), 10, 3 );
+		add_filter( 'rest_request_after_callbacks', array( $this, 'restore_address_fields_validation' ) );
+		add_filter( 'wcsdm_validate_address_field_address_1', array( $this, 'validate_street_field' ) );
+		add_filter( 'wcsdm_validate_address_field_address_2', array( $this, 'validate_street_field' ) );
 
 		/**
 		 * Skip address line validation for classic (non-block) shipping calculator.
@@ -394,18 +404,42 @@ class Wcsdm {
 	 * @since 3.2.0 Detects the calculator from the request body instead of the Referer header,
 	 *              so it works on the Checkout block too and cannot be triggered by a spoofed header.
 	 *
-	 * @param mixed           $result  Response to replace the requested version with. May be null, WP_REST_Response, or WP_Error.
-	 * @param WP_REST_Server  $server  Server instance handling the request.
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return mixed The unmodified $result (this filter is used for side effects only).
+	 * @param mixed           $result  Response before the route callback.
+	 * @param array           $handler Matched route handler.
+	 * @param WP_REST_Request $request Current REST request.
+	 * @return mixed The unmodified response.
 	 */
-	public function maybe_skip_address_fields_validation( $result, $server, $request ) {
+	public function maybe_skip_address_fields_validation( $result, $handler, $request ) {
+		// WordPress runs these hooks for each batch item. Only the innermost request applies.
 		if ( $request instanceof WP_REST_Request && self::is_store_api_shipping_calculator_request( $request ) ) {
-			add_filter( 'wcsdm_validate_address_field_address_1', '__return_false' );
-			add_filter( 'wcsdm_validate_address_field_address_2', '__return_false' );
+			$this->shipping_estimates[] = true;
+		} else {
+			$this->shipping_estimates[] = false;
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Restore the outer request's validation rules after a REST callback.
+	 *
+	 * @param mixed $result REST response.
+	 * @return mixed
+	 */
+	public function restore_address_fields_validation( $result ) {
+		array_pop( $this->shipping_estimates );
+
+		return $result;
+	}
+
+	/**
+	 * Relax street requirements only while processing a Store API estimate.
+	 *
+	 * @param bool $required Whether the street field is required.
+	 * @return bool
+	 */
+	public function validate_street_field( $required ) {
+		return end( $this->shipping_estimates ) ? false : $required;
 	}
 
 	/**

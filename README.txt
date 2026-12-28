@@ -100,7 +100,7 @@ In the search field type “WooReer” and click Search Plugins. You can install
 
 = Does it work with the WooCommerce Cart and Checkout blocks? =
 
-Yes. WooReer declares compatibility with the Cart and Checkout blocks and works with the classic shortcode-based pages too. In the shipping calculator, customers can estimate rates with just their city, state and postcode on either.
+Yes. WooReer declares compatibility with the Cart and Checkout blocks and works with the classic shortcode-based pages too. The classic Cart calculator can estimate shipping without a street address. If your Cart block shows "Shipping will be calculated at checkout", enter your address on the Checkout page to see rates.
 
 = Where can I get support or report a bug? =
 

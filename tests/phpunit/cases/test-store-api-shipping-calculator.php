@@ -309,43 +309,22 @@ class Test_Wcsdm_Store_API_Shipping_Calculator extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The rest_pre_dispatch handler relaxes address line validation only for the calculator.
+	 * A nested checkout must not inherit the calculator's street validation.
 	 */
-	public function test_rest_pre_dispatch_relaxes_address_lines_for_calculator():void {
-		$this->assertNotFalse( has_filter( 'rest_pre_dispatch', array( Wcsdm::get_instance(), 'maybe_skip_address_fields_validation' ) ) );
+	public function test_nested_checkout_requires_street():void {
+		$calculator = new WP_REST_Request( 'POST', '/wc/store/v1/cart/update-customer' );
+		$calculator->set_body_params( array( 'shipping_address' => $this->shipping_address() ) );
+		$checkout = new WP_REST_Request( 'POST', '/wc/store/v1/checkout' );
+		$plugin   = Wcsdm::get_instance();
 
-		$server = rest_get_server();
-
-		$request = $this->batch_request(
-			array(
-				array(
-					'path' => '/wc/store/v1/cart/update-customer',
-					'body' => array(
-						'shipping_address' => $this->shipping_address(),
-						'billing_address'  => $this->shipping_address(),
-					),
-				),
-			)
-		);
-
-		$this->assertNull( Wcsdm::get_instance()->maybe_skip_address_fields_validation( null, $server, $request ) );
-		$this->assertFalse( has_filter( 'wcsdm_validate_address_field_address_1', '__return_false' ) );
-		$this->assertFalse( has_filter( 'wcsdm_validate_address_field_address_2', '__return_false' ) );
-
-		$request = $this->batch_request(
-			array(
-				array(
-					'path' => '/wc/store/v1/cart/update-customer',
-					'body' => array( 'shipping_address' => $this->shipping_address() ),
-				),
-			)
-		);
-
-		$result = new WP_REST_Response( array( 'ok' => true ) );
-
-		$this->assertSame( $result, Wcsdm::get_instance()->maybe_skip_address_fields_validation( $result, $server, $request ) );
-		$this->assertNotFalse( has_filter( 'wcsdm_validate_address_field_address_1', '__return_false' ) );
-		$this->assertNotFalse( has_filter( 'wcsdm_validate_address_field_address_2', '__return_false' ) );
+		$plugin->maybe_skip_address_fields_validation( null, array(), $calculator );
+		$this->assertFalse( apply_filters( 'wcsdm_validate_address_field_address_1', true ) );
+		$plugin->maybe_skip_address_fields_validation( null, array(), $checkout );
+		$this->assertTrue( apply_filters( 'wcsdm_validate_address_field_address_1', true ) );
+		$plugin->restore_address_fields_validation( null );
+		$this->assertFalse( apply_filters( 'wcsdm_validate_address_field_address_2', true ) );
+		$plugin->restore_address_fields_validation( null );
+		$this->assertTrue( apply_filters( 'wcsdm_validate_address_field_address_2', true ) );
 	}
 
 	/**

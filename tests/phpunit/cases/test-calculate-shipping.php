@@ -78,6 +78,85 @@ class Test_Wcsdm_Calculate_Shipping extends Wcsdm_Unit_Test_Case {
 		return $method->rates ? array_values( $method->rates )[0] : null;
 	}
 
+	/**
+	 * @group blocks
+	 * @dataProvider store_api_requests
+	 */
+	public function test_store_api_streetless_rates( string $route ):void {
+		$this->fake_km = '4';
+		$method        = $this->create_method(
+			array(
+				'checkout_fields_required_address_1' => 'yes',
+				'checkout_fields_required_address_2' => 'yes',
+				'table_rates'                        => array( $this->rate_row( 10, 2 ) ),
+			)
+		);
+		$package = $this->fill_cart( array( array( $this->create_product(), 1 ) ), array( 'address_1' => '' ) );
+		$body    = array( 'shipping_address' => $package['destination'] );
+		$server  = new WP_REST_Server();
+		$path    = 'checkout' === $route ? '/wc/store/v99/checkout' : '/wc/store/v99/cart/update-customer';
+
+		// Use the real REST dispatcher with a rate calculation in place of customer updates.
+		$server->register_route(
+			'wc/store/v99',
+			$path,
+			array(
+				'methods'     => 'POST',
+				'allow_batch' => array( 'v1' => true ),
+				'callback'    => function ( $request ) use ( $method, $package ) {
+					$package['destination'] = $request['shipping_address'];
+					$rate                   = $this->rate( $method, $package );
+					return $rate ? (float) $rate->get_cost() : false;
+				},
+			)
+		);
+
+		$full_update = $body + array( 'billing_address' => $package['destination'] );
+		if ( 'batch' === $route ) {
+			$server->register_route(
+				'wc/store/v99',
+				'/wc/store/v99/batch',
+				array(
+					'methods'  => 'POST',
+					'callback' => array( $server, 'serve_batch_request_v1' ),
+				)
+			);
+			$request = new WP_REST_Request( 'POST', '/wc/store/v99/batch' );
+			$request->set_body_params(
+				array(
+					'requests' => array(
+						array( 'path' => $path, 'body' => $full_update ),
+						array( 'path' => $path, 'body' => $body ),
+						array( 'path' => $path, 'body' => $full_update ),
+					),
+				)
+			);
+			$responses = $server->dispatch( $request )->get_data()['responses'];
+			$this->assertSame( array( false, 8.0, false ), array_column( $responses, 'body' ) );
+		} elseif ( 'checkout' === $route ) {
+			$request = new WP_REST_Request( 'POST', $path );
+			$request->set_body_params( $body );
+			$this->assertFalse( $server->dispatch( $request )->get_data() );
+		} else {
+			$request = new WP_REST_Request( 'POST', $path );
+			$request->set_body_params( $body );
+			$this->assertSame( 8.0, $server->dispatch( $request )->get_data() );
+			$body['shipping_address']['city'] = '';
+			$request->set_body_params( $body );
+			$this->assertFalse( $server->dispatch( $request )->get_data() );
+		}
+
+		$this->assertNull( $this->rate( $method, $package ) );
+	}
+
+	public static function store_api_requests():array {
+		return array(
+			array( 'cart/update-customer' ),
+			array( 'batch' ),
+			array( 'checkout' ),
+		);
+	}
+
 	public function test_min_order_quantity_end_to_end():void {
 		$this->fake_km = '4';
 
