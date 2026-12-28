@@ -311,7 +311,7 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 		$this->title = $this->method_title;
 
 		// Description shown in admin.
-		$this->method_description = __( 'WooReer shipping calculator allows you to easily offer shipping rates based on the distance calculated using Google Maps Distance Matrix Service API and other mapping providers.', 'wcsdm' );
+		$this->method_description = __( 'Calculate shipping rates from the route distance between your store and the customer’s address.', 'wcsdm' );
 
 		$this->enabled = $this->get_option( 'enabled' );
 

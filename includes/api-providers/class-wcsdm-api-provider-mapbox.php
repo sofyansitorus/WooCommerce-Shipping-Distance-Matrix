@@ -92,7 +92,7 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 			'access_token' => array(
 				'title'                  => __( 'Access Token', 'wcsdm' ),
 				'type'                   => 'text',
-				'description'            => __( 'Access token with Matrix API and Geocoding API enabled.', 'wcsdm' ),
+				'description'            => __( 'Enter a Mapbox token with access to the Matrix and Geocoding APIs.', 'wcsdm' ),
 				'is_required'            => true,
 				'documentation'          => 'https://docs.mapbox.com/help/dive-deeper/access-tokens',
 
@@ -103,13 +103,13 @@ class Wcsdm_API_Provider_Mapbox extends Wcsdm_API_Provider_Base {
 			'profile'      => array(
 				'title'         => __( 'Routing Profile', 'wcsdm' ),
 				'type'          => 'select',
-				'description'   => __( 'Choose the routing profile that best matches your delivery method. Each profile optimizes routes differently based on vehicle type and road restrictions.', 'wcsdm' ),
+				'description'   => __( 'Choose the profile that matches how you deliver orders.', 'wcsdm' ),
 				'default'       => 'mapbox/driving',
 				'options'       => array(
-					'mapbox/driving'         => 'mapbox/driving',
-					'mapbox/driving-traffic' => 'mapbox/driving-traffic',
-					'mapbox/cycling'         => 'mapbox/cycling',
-					'mapbox/walking'         => 'mapbox/walking',
+					'mapbox/driving'         => __( 'Driving', 'wcsdm' ),
+					'mapbox/driving-traffic' => __( 'Driving with traffic', 'wcsdm' ),
+					'mapbox/cycling'         => __( 'Cycling', 'wcsdm' ),
+					'mapbox/walking'         => __( 'Walking', 'wcsdm' ),
 				),
 				'is_required'   => true,
 				'documentation' => 'https://docs.mapbox.com/api/navigation/matrix/#retrieve-a-matrix',

@@ -1,3 +1,4 @@
+import jQuery from 'jquery';
 import { ModalManager } from '../../src/ts/modules/modal-manager';
 import { RateManager } from '../../src/ts/modules/rate-manager';
 
@@ -96,4 +97,31 @@ test('deleting the last tie hides Order and restores the footer width', () => {
   expect(table.querySelector('.wcsdm-col--order:not([hidden])')).toBeNull();
   expect(table.tFoot.rows[0].cells[0].colSpan).toBe(2);
   expect(table.tBodies[0].rows[1].cells[0].textContent).toBe('2');
+});
+
+test('shows the selected unit in rate headings and newly opened editors', () => {
+  document.body.innerHTML = `
+    <select id="woocommerce_wcsdm_distance_unit">
+      <option value="km">Kilometers</option><option value="mi">Miles</option>
+    </select>
+    <table id="wcsdm-table--table_rates--dummy">
+      <thead><tr>
+        <td class="wcsdm-col--max_distance"><span class="label-text">Max Distance</span></td>
+        <td class="wcsdm-col--rate_class_0"><span class="label-text">Rate per Unit</span></td>
+      </tr></thead>
+      <tfoot><tr><td><button class="wcsdm-rate-action--add" data-fields="{}">Add</button></td></tr></tfoot>
+    </table>`;
+  const $modal = jQuery(`<div>
+    <label for="woocommerce_wcsdm_fake--field--max_distance">Max Distance</label>
+    <label for="woocommerce_wcsdm_fake--field--rate_class_7">Express</label>
+  </div>`);
+  jest.spyOn(ModalManager.prototype, 'renderModal').mockReturnValue($modal);
+  new RateManager().init();
+  expect(jQuery('.label-text').first().text()).toBe('Max Distance (km)');
+  jQuery('select').val('mi').trigger('change');
+  expect(jQuery('.label-text').first().text()).toBe('Max Distance (mi)');
+  expect(jQuery('.label-text').last().text()).toBe('Rate per Unit (mi)');
+  jQuery('.wcsdm-rate-action--add').trigger('click');
+  expect($modal.find('label').first().text()).toBe('Max Distance (mi)');
+  expect($modal.find('label').last().text()).toBe('Express (mi)');
 });

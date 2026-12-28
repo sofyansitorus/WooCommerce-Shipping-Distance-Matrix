@@ -83,7 +83,7 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 			'api_key'          => array(
 				'title'                  => __( 'API Key', 'wcsdm' ),
 				'type'                   => 'text',
-				'description'            => __( 'DistanceMatrix.ai API key for distance calculation.', 'wcsdm' ),
+				'description'            => __( 'Enter your DistanceMatrix.ai API key.', 'wcsdm' ),
 				'default'                => '',
 				'is_required'            => true,
 				'documentation'          => 'https://distancematrix.ai/guides/getting-started-with-distance-matrix-apis',
@@ -95,13 +95,13 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 			'mode'             => array(
 				'title'                  => __( 'Travel Mode', 'wcsdm' ),
 				'type'                   => 'select',
-				'description'            => __( 'Specify the mode of travel.', 'wcsdm' ),
+				'description'            => __( 'Choose the travel mode used for deliveries.', 'wcsdm' ),
 				'default'                => 'driving',
 				'options'                => array(
-					'driving'   => 'driving',
-					'walking'   => 'walking',
-					'bicycling' => 'bicycling',
-					'transit'   => 'transit',
+					'driving'   => __( 'Driving', 'wcsdm' ),
+					'walking'   => __( 'Walking', 'wcsdm' ),
+					'bicycling' => __( 'Bicycling', 'wcsdm' ),
+					'transit'   => __( 'Public transit', 'wcsdm' ),
 				),
 				'documentation'          => 'https://distancematrix.ai/distance-matrix-api#travel_modes',
 
@@ -110,9 +110,9 @@ class Wcsdm_API_Provider_Distancematrix extends Wcsdm_API_Provider_Base {
 			),
 			// Application Type - Selects between accurate (precise) or fast (optimized) API.
 			'application_type' => array(
-				'title'         => __( 'Application Type', 'wcsdm' ),
+				'title'         => __( 'Calculation Mode', 'wcsdm' ),
 				'type'          => 'select',
-				'description'   => __( 'Specify which API is right for you.', 'wcsdm' ),
+				'description'   => __( 'Choose Accurate for precision or Fast for speed.', 'wcsdm' ),
 				'default'       => 'accurate',
 				'options'       => array(
 					'accurate' => __( 'Distance Matrix API Accurate', 'wcsdm' ),

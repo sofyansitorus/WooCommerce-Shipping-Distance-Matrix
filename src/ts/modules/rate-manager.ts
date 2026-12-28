@@ -23,6 +23,10 @@ export class RateManager {
 
 	init(): void {
 		this.updateRows();
+		this.updateDistanceLabels(this.$table);
+		jQuery("#woocommerce_wcsdm_distance_unit").on("change", () =>
+			this.updateDistanceLabels(this.$table),
+		);
 
 		this.$table
 			.on("click", ".wcsdm-rate-action--add", (event) =>
@@ -40,6 +44,21 @@ export class RateManager {
 			.on("click", ".wcsdm-rate-action--move-down", (event) =>
 				this.handleMoveRateClick(event, "down"),
 			);
+	}
+
+	private updateDistanceLabels($container: JQuery): void {
+		const unit = jQuery("#woocommerce_wcsdm_distance_unit").val();
+		if (unit !== "km" && unit !== "mi") {
+			return;
+		}
+
+		const $labels = $container.find(
+			'.wcsdm-col--max_distance .label-text, .wcsdm-col--rate_class_0 .label-text, ' +
+				'label[for="woocommerce_wcsdm_fake--field--max_distance"], ' +
+				'label[for^="woocommerce_wcsdm_fake--field--rate_class_"]',
+		);
+		$labels.find(".wcsdm-distance-unit").remove();
+		$labels.append(jQuery("<span>", { class: "wcsdm-distance-unit", text: ` (${unit})` }));
 	}
 
 	private handleMoveRateClick(
@@ -137,6 +156,7 @@ export class RateManager {
 				.val(fieldData.value)
 				.trigger("change");
 		});
+		this.updateDistanceLabels($modal);
 		initCostFields($modal);
 	}
 

@@ -311,7 +311,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				// Field settings.
 				'type'        => 'select',
 				'title'       => __( 'Tax Status', 'wcsdm' ),
-				'description' => __( 'Tax status of fee.', 'wcsdm' ),
+				'description' => __( 'Choose whether this shipping method is taxable.', 'wcsdm' ),
 				'default'     => 'taxable',
 				'options'     => array(
 					'taxable' => __( 'Taxable', 'wcsdm' ),
@@ -321,40 +321,40 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			'enable_log'        => array(
 				// Field settings.
 				'type'        => 'checkbox',
-				'title'       => __( 'Enable Log', 'wcsdm' ),
-				'description' => __( 'Write data to WooCommerce System Status Report Log for importance event such API response error and shipping calculation failures. <a href="admin.php?page=wc-status&tab=logs" target="_blank">Click here</a> to view the log data.', 'wcsdm' ),
-				'label'       => __( 'Yes', 'wcsdm' ),
+				'title'       => __( 'Logging', 'wcsdm' ),
+				'description' => __( 'Record API errors and shipping calculation details. Logs may include customer addresses. <a href="admin.php?page=wc-status&tab=logs" target="_blank">View WooCommerce logs</a>.', 'wcsdm' ),
+				'label'       => __( 'Enable logging', 'wcsdm' ),
 				'default'     => 'yes',
 			),
 			'distance_unit'     => array(
-				'title'       => __( 'Distance Units', 'wcsdm' ),
-				'description' => __( 'Sets whether distance is measured in miles or kilometers.', 'wcsdm' ),
+				'title'       => __( 'Distance Unit', 'wcsdm' ),
+				'description' => __( 'Choose kilometers or miles for distance limits, rates and displayed distances.', 'wcsdm' ),
 				'type'        => 'select',
 				'default'     => 'km',
 				'options'     => array(
-					'km' => __( 'Kilometer', 'wcsdm' ),
-					'mi' => __( 'Mile', 'wcsdm' ),
+					'km' => __( 'Kilometers', 'wcsdm' ),
+					'mi' => __( 'Miles', 'wcsdm' ),
 				),
 			),
 			'round_up_distance' => array(
 				// Field settings.
 				'type'        => 'checkbox',
-				'title'       => __( 'Round Up Distance', 'wcsdm' ),
-				'description' => __( 'When enabled, the calculated shipping distance is always rounded up to the next whole number (for example, 3.1 becomes 4).', 'wcsdm' ),
-				'label'       => __( 'Yes', 'wcsdm' ),
+				'title'       => __( 'Rounding', 'wcsdm' ),
+				'description' => __( 'Round up before matching rates and calculating charges. For example, 3.1 km becomes 4 km.', 'wcsdm' ),
+				'label'       => __( 'Round up to a whole unit', 'wcsdm' ),
 			),
 			'show_distance'     => array(
 				// Field settings.
 				'type'        => 'checkbox',
-				'title'       => __( 'Show Distance Info', 'wcsdm' ),
-				'description' => __( 'Display the calculated shipping distance to the customer on the checkout page.', 'wcsdm' ),
-				'label'       => __( 'Yes', 'wcsdm' ),
+				'title'       => __( 'Distance Display', 'wcsdm' ),
+				'description' => __( 'Customers see the calculated distance alongside the shipping method name at checkout.', 'wcsdm' ),
+				'label'       => __( 'Show distance in the shipping label', 'wcsdm' ),
 			),
 			'title'             => array(
 				// Field settings.
 				'type'        => 'text',
-				'title'       => __( 'Label', 'wcsdm' ),
-				'description' => __( 'This controls the label which the user sees during checkout.', 'wcsdm' ),
+				'title'       => __( 'Shipping Label', 'wcsdm' ),
+				'description' => __( 'Enter the shipping method name customers see at checkout.', 'wcsdm' ),
 				'default'     => $this->method_title,
 
 				// Rate field settings.
@@ -363,7 +363,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 						'default' => '',
 					),
 					'advanced' => array(
-						'description' => __( 'Leave empty to inherit the global label setting.', 'wcsdm' ),
+						'description' => __( 'Leave blank to use the shipping method’s label.', 'wcsdm' ),
 						'placeholder' => __( 'Inherit', 'wcsdm' ),
 						'default'     => '',
 					),
@@ -404,10 +404,10 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			array(
 				// Field settings.
 				'type'      => 'tab_title',
-				'title'     => __( 'Distance Calculator API Settings', 'wcsdm' ),
+				'title'     => __( 'Distance API', 'wcsdm' ),
 
 				// Cutom settings.
-				'tab_title' => __( 'Distance Calculator API', 'wcsdm' ),
+				'tab_title' => __( 'Distance API', 'wcsdm' ),
 			)
 		);
 
@@ -416,7 +416,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				// Field settings.
 				'title'       => __( 'API Provider', 'wcsdm' ),
 				'type'        => 'select',
-				'description' => __( 'Choose the distance calculation API provider that will be used to calculate distances between your store and customer locations. Each provider offers different features, pricing, and accuracy levels.', 'wcsdm' ),
+				'description' => __( 'Choose the service that calculates routes from your store to customers.', 'wcsdm' ),
 				'options'     => array(
 					'' => __( 'Select API Provider', 'wcsdm' ),
 				),
@@ -441,11 +441,9 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				$field_key = $provider->get_field_key( $field_key );
 
 				if ( ! empty( $field['documentation'] ) ) {
-					if ( ! empty( $field['description'] ) ) {
-						$field['description'] = esc_html( $field['description'] ) . ' <a href="' . esc_url( $field['documentation'] ) . '" target="_blank">' . esc_html__( 'Read documentation »', 'wcsdm' ) . '</a>';
-					} else {
-						$field['description'] = '<a href="' . esc_url( $field['documentation'] ) . '" target="_blank">' . esc_html__( 'Read documentation »', 'wcsdm' ) . '</a>';
-					}
+					// translators: 1: API provider name, 2: setting title.
+					$link_text            = sprintf( __( '%1$s documentation for %2$s', 'wcsdm' ), $provider_name, $field['title'] ?? $field_key );
+					$field['description'] = trim( esc_html( $field['description'] ?? '' ) . ' <a href="' . esc_url( $field['documentation'] ) . '" target="_blank">' . esc_html( $link_text ) . '</a>' );
 				}
 
 				if ( ! empty( $field['class'] ) ) {
@@ -508,8 +506,8 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			array(
 				// Field settings.
 				'type'        => 'tab_title',
-				'title'       => __( 'Store Location Settings', 'wcsdm' ),
-				'description' => __( 'Configure your store\'s physical location coordinates. These coordinates are used as the starting point for distance calculations to customer addresses. You can find your coordinates using Google Maps or other mapping services.', 'wcsdm' ),
+				'title'       => __( 'Store Location', 'wcsdm' ),
+				'description' => __( 'Routes start at these coordinates. Copy them from a map in decimal degrees.', 'wcsdm' ),
 
 				// Custom settings.
 				'tab_title'   => __( 'Store Location', 'wcsdm' ),
@@ -519,26 +517,26 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		$fields = array(
 			'origin_lat' => array(
 				// Field settings.
-				'title'             => __( 'Store Location Latitude', 'wcsdm' ),
+				'title'             => __( 'Latitude', 'wcsdm' ),
 				'type'              => 'number',
 				'custom_attributes' => array(
 					'step' => 'any',
 					'min'  => '-90',
 					'max'  => '90',
 				),
-				'description'       => __( 'Enter your store\'s latitude coordinate. You can find your coordinates using Google Maps or other mapping services.', 'wcsdm' ),
+				'description'       => __( 'Enter a value from −90 to 90. Use a negative number for south.', 'wcsdm' ),
 				'is_required'       => true,
 			),
 			'origin_lng' => array(
 				// Field settings.
-				'title'             => __( 'Store Location Longitude', 'wcsdm' ),
+				'title'             => __( 'Longitude', 'wcsdm' ),
 				'type'              => 'number',
 				'custom_attributes' => array(
 					'step' => 'any',
 					'min'  => '-180',
 					'max'  => '180',
 				),
-				'description'       => __( 'Enter your store\'s longitude coordinate. You can find your coordinates using Google Maps or other mapping services.', 'wcsdm' ),
+				'description'       => __( 'Enter a value from −180 to 180. Use a negative number for west.', 'wcsdm' ),
 				'is_required'       => true,
 			),
 		);
@@ -571,28 +569,29 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			array(
 				// Field settings.
 				'type'        => 'tab_title',
-				'title'       => __( 'Checkout Fields', 'wcsdm' ),
-				'description' => __( 'Configure the fields that are required to calculate distance during checkout.', 'wcsdm' ),
+				'title'       => __( 'Address Requirements', 'wcsdm' ),
+				'description' => __( 'Select the address fields WooReer needs before it can quote shipping. These choices do not change WooCommerce checkout requirements. Cart estimates can skip both street lines. Country and state alone are insufficient.', 'wcsdm' ),
 
 				// Custom settings.
-				'tab_title'   => __( 'Checkout Fields', 'wcsdm' ),
+				'tab_title'   => __( 'Address Requirements', 'wcsdm' ),
 			)
 		);
 
 		$fields = array(
 			'checkout_fields_required_address_1' => array(
 				// Field settings.
-				'title'   => __( 'Address 1', 'wcsdm' ),
+				'title'   => __( 'Address Line 1', 'wcsdm' ),
 				'type'    => 'checkbox',
 				'label'   => __( 'Required', 'wcsdm' ),
 				'default' => 'yes',
 			),
 			'checkout_fields_required_address_2' => array(
 				// Field settings.
-				'title'   => __( 'Address 2', 'wcsdm' ),
-				'type'    => 'checkbox',
-				'label'   => __( 'Required', 'wcsdm' ),
-				'default' => 'no',
+				'title'       => __( 'Address Line 2', 'wcsdm' ),
+				'type'        => 'checkbox',
+				'label'       => __( 'Required', 'wcsdm' ),
+				'description' => __( 'If required, customers who leave this line blank may see no rate.', 'wcsdm' ),
+				'default'     => 'no',
 			),
 			'checkout_fields_required_city'      => array(
 				// Field settings.
@@ -603,14 +602,14 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			),
 			'checkout_fields_required_state'     => array(
 				// Field settings.
-				'title'   => __( 'State/Province', 'wcsdm' ),
+				'title'   => __( 'State / Province', 'wcsdm' ),
 				'type'    => 'checkbox',
 				'label'   => __( 'Required', 'wcsdm' ),
 				'default' => 'no',
 			),
 			'checkout_fields_required_postcode'  => array(
 				// Field settings.
-				'title'   => __( 'Postcode/Zip Code', 'wcsdm' ),
+				'title'   => __( 'Postcode / ZIP Code', 'wcsdm' ),
 				'type'    => 'checkbox',
 				'label'   => __( 'Required', 'wcsdm' ),
 				'default' => 'yes',
@@ -658,12 +657,13 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			'fields_group_total_cost',
 			array(
 				// Field settings.
-				'type'       => 'tab_title',
-				'title'      => __( 'Total Cost', 'wcsdm' ),
-				'tab_title'  => __( 'Total Cost', 'wcsdm' ),
+				'type'        => 'tab_title',
+				'title'       => __( 'Shipping Cost', 'wcsdm' ),
+				'tab_title'   => __( 'Shipping Cost', 'wcsdm' ),
+				'description' => __( 'WooReer combines distance charges, adds the surcharge, subtracts the discount, then applies the minimum and maximum charges.', 'wcsdm' ),
 
 				// Rate field settings.
-				'rate_field' => array(
+				'rate_field'  => array(
 					'advanced' => true,
 				),
 			)
@@ -672,41 +672,31 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		$total_cost_type_mapping = array(
 			'flat__highest'                   => array(
 				'label'       => __( 'Flat: Maximum', 'wcsdm' ),
-				'description' => __( 'Set highest item cost as total.', 'wcsdm' ),
+				'description' => __( 'Use the highest shipping charge across shippable cart lines.', 'wcsdm' ),
 			),
 			'flat__average'                   => array(
 				'label'       => __( 'Flat: Average', 'wcsdm' ),
-				'description' => __( 'Set average item cost as total.', 'wcsdm' ),
+				'description' => __( 'Average the shipping charges across shippable cart lines. Each line counts once, regardless of quantity.', 'wcsdm' ),
 			),
 			'flat__lowest'                    => array(
 				'label'       => __( 'Flat: Minimum', 'wcsdm' ),
-				'description' => __( 'Set lowest item cost as total.', 'wcsdm' ),
+				'description' => __( 'Use the lowest shipping charge across shippable cart lines.', 'wcsdm' ),
 			),
 			'progressive__per_shipping_class' => array(
 				'label'       => __( 'Progressive: Per Class', 'wcsdm' ),
-				'description' => __( 'Accumulate total by grouping the product shipping class.', 'wcsdm' ),
+				'description' => __( 'Add one charge per shipping class. Products without a class form one group.', 'wcsdm' ),
 			),
 			'progressive__per_product'        => array(
 				'label'       => __( 'Progressive: Per Product', 'wcsdm' ),
-				'description' => __( 'Accumulate total by grouping the product ID.', 'wcsdm' ),
+				'description' => __( 'Add one charge per distinct product or variation ID.', 'wcsdm' ),
 			),
 			'progressive__per_piece'          => array(
 				'label'       => __( 'Progressive: Per Piece', 'wcsdm' ),
-				'description' => __( 'Accumulate total by multiplying the quantity.', 'wcsdm' ),
+				'description' => __( 'Multiply each line’s shipping charge by its quantity and add the results.', 'wcsdm' ),
 			),
 		);
 
-		$total_cost_type_options = array();
-
-		$total_cost_type_descriptions = array(
-			'flat__highest'                   => __( 'Set highest item cost as total.', 'wcsdm' ),
-			'flat__average'                   => __( 'Set average item cost as total.', 'wcsdm' ),
-			'flat__lowest'                    => __( 'Set lowest item cost as total.', 'wcsdm' ),
-			'progressive__per_shipping_class' => __( 'Accumulate total by grouping the product shipping class.', 'wcsdm' ),
-			'progressive__per_product'        => __( 'Accumulate total by grouping the product ID.', 'wcsdm' ),
-			'progressive__per_piece'          => __( 'Accumulate total by multiplying the quantity.', 'wcsdm' ),
-		);
-
+		$total_cost_type_options      = array();
 		$total_cost_type_descriptions = array();
 
 		foreach ( $total_cost_type_mapping as $key => $item ) {
@@ -718,8 +708,8 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			'total_cost_type' => array(
 				// Field settings.
 				'type'          => 'select',
-				'title'         => __( 'Total Cost Type', 'wcsdm' ),
-				'description'   => implode( '<br />', $total_cost_type_descriptions ),
+				'title'         => __( 'Cost Calculation', 'wcsdm' ),
+				'description'   => __( 'Choose how to combine shipping charges for items in the package.', 'wcsdm' ) . '<br />' . implode( '<br />', $total_cost_type_descriptions ),
 				'default'       => 'flat__highest',
 				'options'       => $total_cost_type_options,
 
@@ -727,7 +717,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'is_persistent' => true,
 				'rate_field'    => array(
 					'dummy'    => array(
-						'description' => __( 'Determine how is the total shipping cost will be calculated.', 'wcsdm' ),
+						'description' => __( 'How this rate combines item charges. Inherit uses the shipping method’s calculation.', 'wcsdm' ),
 					),
 					'hidden'   => array(
 						'default' => 'inherit',
@@ -736,16 +726,16 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 					'advanced' => array(
 						'default'     => 'inherit',
 						'options'     => array_merge( array( 'inherit' => __( 'Inherit', 'wcsdm' ) ), $total_cost_type_options ),
-						'description' => '',
+						'description' => __( 'Choose how to combine charges for this rate. Inherit uses the shipping method’s calculation.', 'wcsdm' ),
 					),
 				),
 			),
 			'min_cost'        => array(
 				// Field settings.
 				'type'              => 'price',
-				'title'             => __( 'Minimum Cost', 'wcsdm' ),
+				'title'             => __( 'Minimum Charge', 'wcsdm' ),
 				'default'           => '',
-				'description'       => __( 'Minimum cost that will be applied. The calculated shipping cost will never be lower than whatever amount set into this field. Set as zero value to disable.', 'wcsdm' ),
+				'description'       => __( 'Set a lower limit after adjustments. Enter 0 to disable it.', 'wcsdm' ),
 				'custom_attributes' => array(
 					'min' => '0',
 				),
@@ -754,7 +744,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'rate_field'        => array(
 					'hidden'   => true,
 					'advanced' => array(
-						'description' => __( 'Leave empty to inherit the global minimum cost setting.', 'wcsdm' ),
+						'description' => __( 'Leave blank to use the shipping method’s minimum. Enter 0 to disable it for this rate.', 'wcsdm' ),
 						'placeholder' => __( 'Inherit', 'wcsdm' ),
 					),
 				),
@@ -763,8 +753,8 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			'max_cost'        => array(
 				// Field settings.
 				'type'              => 'price',
-				'title'             => __( 'Maximum Cost', 'wcsdm' ),
-				'description'       => __( 'Maximum cost that will be applied. The calculated shipping cost will never be greater than whatever amount set into this field. Set as zero value to disable.', 'wcsdm' ),
+				'title'             => __( 'Maximum Charge', 'wcsdm' ),
+				'description'       => __( 'Set an upper limit after adjustments. Enter 0 to disable it.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min' => '0',
@@ -774,7 +764,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'rate_field'        => array(
 					'hidden'   => true,
 					'advanced' => array(
-						'description' => __( 'Leave empty to inherit the global minimum cost setting.', 'wcsdm' ),
+						'description' => __( 'Leave blank to use the shipping method’s maximum. Enter 0 to disable it for this rate.', 'wcsdm' ),
 						'placeholder' => __( 'Inherit', 'wcsdm' ),
 					),
 				),
@@ -783,7 +773,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				// Field settings.
 				'type'        => 'select',
 				'title'       => __( 'Surcharge Type', 'wcsdm' ),
-				'description' => __( 'Surcharge type that will be added to the total shipping cost.', 'wcsdm' ),
+				'description' => __( 'Choose a fixed amount or a percentage of the shipping cost before discounts.', 'wcsdm' ),
 				'default'     => 'none',
 				'options'     => array(
 					'none'       => __( 'None', 'wcsdm' ),
@@ -810,7 +800,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 							'fixed'      => __( 'Fixed', 'wcsdm' ),
 							'percentage' => __( 'Percentage', 'wcsdm' ),
 						),
-						'description' => '',
+						'description' => __( 'Inherit uses the shipping method’s surcharge type. None disables the surcharge.', 'wcsdm' ),
 					),
 				),
 			),
@@ -818,7 +808,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				// Field settings.
 				'type'              => 'price',
 				'title'             => __( 'Surcharge Amount', 'wcsdm' ),
-				'description'       => __( 'Surcharge amount that will be added to the total shipping cost.', 'wcsdm' ),
+				'description'       => __( 'Enter a fixed amount or a percentage, such as 10 for 10%.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min' => '0',
@@ -828,7 +818,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'rate_field'        => array(
 					'hidden'   => true,
 					'advanced' => array(
-						'description' => __( 'Leave empty to inherit the global surcharge amount.', 'wcsdm' ),
+						'description' => __( 'Leave blank to use the shipping method’s surcharge amount, even if you change the type. Enter 0 for no surcharge.', 'wcsdm' ),
 						'default'     => '',
 						'placeholder' => __( 'Inherit', 'wcsdm' ),
 					),
@@ -839,7 +829,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'type'        => 'select',
 				'title'       => __( 'Discount Type', 'wcsdm' ),
 				'default'     => 'none',
-				'description' => __( 'Discount type that will be deducted to the total shipping cost.', 'wcsdm' ),
+				'description' => __( 'Choose a fixed amount or a percentage of the shipping cost including any surcharge.', 'wcsdm' ),
 				'options'     => array(
 					'none'       => __( 'None', 'wcsdm' ),
 					'fixed'      => __( 'Fixed', 'wcsdm' ),
@@ -866,7 +856,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 							'fixed'      => __( 'Fixed', 'wcsdm' ),
 							'percentage' => __( 'Percentage', 'wcsdm' ),
 						),
-						'description' => '',
+						'description' => __( 'Inherit uses the shipping method’s discount type. None disables the discount.', 'wcsdm' ),
 					),
 				),
 			),
@@ -874,7 +864,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				// Field settings.
 				'type'              => 'price',
 				'title'             => __( 'Discount Amount', 'wcsdm' ),
-				'description'       => __( 'Discount amount that will be deducted to the total shipping cost.', 'wcsdm' ),
+				'description'       => __( 'Enter a fixed amount or a percentage, such as 10 for 10%.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min' => '0',
@@ -884,7 +874,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'rate_field'        => array(
 					'hidden'   => true,
 					'advanced' => array(
-						'description' => __( 'Leave empty to inherit the global discount amount setting.', 'wcsdm' ),
+						'description' => __( 'Leave blank to use the shipping method’s discount amount, even if you change the type. Enter 0 for no discount.', 'wcsdm' ),
 						'placeholder' => __( 'Inherit', 'wcsdm' ),
 					),
 				),
@@ -920,7 +910,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			'fields_group_table_rates',
 			array(
 				'type'        => 'tab_title',
-				'title'       => __( 'Table Rates Settings', 'wcsdm' ),
+				'title'       => __( 'Table Rates', 'wcsdm' ),
 				'tab_title'   => __( 'Table Rates', 'wcsdm' ),
 				'description' => __( 'WooReer sorts rates by maximum distance and applies the first matching rate. Use the arrows to reorder rates with the same maximum distance.', 'wcsdm' ),
 			)
@@ -929,7 +919,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 		$fields = array(
 			'table_rates' => array(
 				'type'  => 'table_rates',
-				'title' => __( 'Table Rates Settings', 'wcsdm' ),
+				'title' => __( 'Table Rates', 'wcsdm' ),
 
 			),
 		);
@@ -982,7 +972,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				// Field settings.
 				'type'              => 'number',
 				'title'             => __( 'Max Distance', 'wcsdm' ),
-				'description'       => __( 'The maximum distances rule for the shipping rate. This input is required.', 'wcsdm' ),
+				'description'       => __( 'Required. Enter a whole number of at least 1 in the selected distance unit. Routes up to and including this distance qualify.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min'  => '1',
@@ -1001,15 +991,17 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				},
 				'rate_field'        => array(
 					'hidden'   => true,
-					'dummy'    => true,
+					'dummy'    => array(
+						'description' => __( 'Longest eligible route in the selected unit. Includes the limit.', 'wcsdm' ),
+					),
 					'advanced' => true,
 				),
 			),
 			'min_order_amount'   => array(
 				// Field settings.
 				'type'              => 'price',
-				'title'             => __( 'Min Order Amount', 'wcsdm' ),
-				'description'       => __( 'The shipping rule for minimum order amount. Leave blank or fill with zero value to disable this rule.', 'wcsdm' ),
+				'title'             => __( 'Min Cart Subtotal', 'wcsdm' ),
+				'description'       => __( 'The cart subtotal before coupons and tax must reach this amount. Leave blank or enter 0 for no minimum.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min' => '0',
@@ -1028,15 +1020,17 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				},
 				'rate_field'        => array(
 					'hidden'   => true,
-					'dummy'    => true,
+					'dummy'    => array(
+						'description' => __( 'Lowest eligible cart subtotal before coupons and tax.', 'wcsdm' ),
+					),
 					'advanced' => true,
 				),
 			),
 			'max_order_amount'   => array(
 				// Field settings.
 				'type'              => 'price',
-				'title'             => __( 'Max Order Amount', 'wcsdm' ),
-				'description'       => __( 'The shipping rule for maximum order amount. Leave blank or fill with zero value to disable this rule.', 'wcsdm' ),
+				'title'             => __( 'Max Cart Subtotal', 'wcsdm' ),
+				'description'       => __( 'The cart subtotal before coupons and tax must be at or below this amount. Leave blank or enter 0 for no maximum.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min' => '0',
@@ -1055,15 +1049,17 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				},
 				'rate_field'        => array(
 					'hidden'   => true,
-					'dummy'    => true,
+					'dummy'    => array(
+						'description' => __( 'Highest eligible cart subtotal before coupons and tax.', 'wcsdm' ),
+					),
 					'advanced' => true,
 				),
 			),
 			'min_order_quantity' => array(
 				// Field settings.
 				'type'              => 'number',
-				'title'             => __( 'Min Order Quantity', 'wcsdm' ),
-				'description'       => __( 'The shipping rule for minimum order quantity. Leave blank or fill with zero value to disable this rule.', 'wcsdm' ),
+				'title'             => __( 'Minimum Cart Quantity', 'wcsdm' ),
+				'description'       => __( 'The whole cart must contain at least this many units. Leave blank or enter 0 for no minimum.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min'  => '0',
@@ -1089,8 +1085,8 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			'max_order_quantity' => array(
 				// Field settings.
 				'type'              => 'number',
-				'title'             => __( 'Max Order Quantity', 'wcsdm' ),
-				'description'       => __( 'The shipping rule for maximum order quantity. Leave blank or fill with zero value to disable this rule.', 'wcsdm' ),
+				'title'             => __( 'Maximum Cart Quantity', 'wcsdm' ),
+				'description'       => __( 'The whole cart may contain at most this many units. Leave blank or enter 0 for no maximum.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min'  => '0',
@@ -1159,8 +1155,8 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			array(
 				// Field settings.
 				'type'              => 'price',
-				'title'             => __( 'Distance Rate', 'wcsdm' ),
-				'description'       => __( 'The rate charged per kilometer/mile traveled. Set to 0 to set as free shipping.', 'wcsdm' ),
+				'title'             => __( 'Rate per Unit', 'wcsdm' ),
+				'description'       => __( 'Required. Enter the charge per kilometer or mile. Zero removes the base distance charge. Class rates and adjustments still apply.', 'wcsdm' ),
 				'default'           => '',
 				'custom_attributes' => array(
 					'min' => '0',
@@ -1172,7 +1168,9 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'is_rate'           => true,
 				'rate_field'        => array(
 					'hidden'   => true,
-					'dummy'    => true,
+					'dummy'    => array(
+						'description' => __( 'Charge per km or mile before class overrides and adjustments.', 'wcsdm' ),
+					),
 					'advanced' => true,
 				),
 			),
@@ -1209,8 +1207,8 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 			array(
 				// Field settings.
 				'type'        => 'title',
-				'title'       => __( 'Per Shipping Class Rates', 'wcsdm' ),
-				'description' => __( 'Set rate charged per kilometer/mile traveled for selected shipping classes.', 'wcsdm' ),
+				'title'       => __( 'Shipping Class Overrides', 'wcsdm' ),
+				'description' => __( 'Override the base rate for individual shipping classes.', 'wcsdm' ),
 
 				// Rate field settings.
 				'rate_field'  => array(
@@ -1229,7 +1227,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 						'type'              => 'price',
 						// translators: %s is the shipping class name.
 						'title'             => sprintf( __( 'Shipping Class: %s', 'wcsdm' ), $shipping_class->name ),
-						'description'       => __( 'Set to 0 to set as free shipping. Leave blank to disable the class-specific override.', 'wcsdm' ),
+						'description'       => __( 'Enter a rate per km or mile for this class. Leave blank to use the base rate. Zero removes this class’s distance charge.', 'wcsdm' ),
 						'default'           => '',
 						'custom_attributes' => array(
 							'min' => '0',
