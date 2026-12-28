@@ -445,6 +445,28 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	}
 
 	/**
+	 * Identify historical tables without treating an unconfigured instance as legacy.
+	 *
+	 * @return bool
+	 */
+	private function has_unversioned_legacy_rates():bool {
+		$settings = get_option( $this->get_instance_option_key() );
+		if ( ! is_array( $settings ) || isset( $settings['data_version'] ) || isset( $settings['api_provider'] )
+			|| empty( $settings['table_rates'] ) || ! is_array( $settings['table_rates'] ) ) {
+			return false;
+		}
+
+		$row = reset( $settings['table_rates'] );
+		// A 1.x table can already have split keys if the first marker write failed.
+		if ( isset( $row['distance'], $row['class_0'] ) ) {
+			return ! empty( $settings['gmaps_api_key'] ) || ! empty( $settings['api_key_server'] );
+		}
+
+		return isset( $row['max_distance'], $row['rate_class_0'] )
+			&& ( ! empty( $settings['api_key_server'] ) || ( ! empty( $settings['api_key'] ) && isset( $settings['api_key_picker'] ) ) );
+	}
+
+	/**
 	 * Get the destination location for distance calculation.
 	 *
 	 * Constructs a Wcsdm_Location object from the package's destination address array.
@@ -617,14 +639,12 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 	public function calculate_shipping( $package = array() ) {
 		$data_version = $this->get_data_version();
 
-		// Bail early when no data version is found.
-		// It is likely the instance is not properly set up yet.
-		if ( ! $data_version ) {
+		if ( ! $data_version && ! $this->has_unversioned_legacy_rates() ) {
 			return;
 		}
 
-		// Handle legacy shipping calculation for instances with data version < 3.0.0.0.
-		if ( version_compare( $data_version, '3.0.0.', '<' ) ) {
+		// Older installations predate per-instance version markers.
+		if ( ! $data_version || version_compare( $data_version, '3.0.0', '<' ) ) {
 			// Wrap API calls and rate calculations in try-catch to gracefully handle:
 			// 1. Network errors and API failures when making distance calculation requests.
 			// 2. Invalid response data that could cause runtime errors.

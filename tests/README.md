@@ -8,6 +8,7 @@
 | `cases/test-rate-cost.php` | Cost for a matched row: all six total cost types, per-class rates and fallback, virtual items, distance unit, surcharge/discount (row vs instance), min/max cost, label and "show distance". |
 | `cases/test-calculate-shipping.php` | `calculate_shipping()` end to end, with the distance faked through `wcsdm_calculate_distance_pre` or served from a Google fixture. |
 | `cases/test-api-provider-responses.php` | Each provider (Google, Mapbox, DistanceMatrix.ai, Geoapify, HERE) parsing fixture responses: success, API errors, no route, geocoding, request shape. |
+| `cases/test-legacy-migrations.php` | Legacy settings preservation, API key roles, cost modes, filtered writes, intervening edits, retries, idempotency and checkout quotes from unversioned 1.x and 2.x tables. Run with `--group legacy-migrations`. |
 | `cases/test-distance.php` | `Wcsdm_Distance` (existing). |
 
 No test touches the network: `Wcsdm_Unit_Test_Case` answers every HTTP request through `pre_http_request`,

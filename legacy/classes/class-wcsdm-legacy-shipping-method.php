@@ -97,8 +97,20 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 		$data_version_option_key = 'wcsdm_data_version_' . $this->get_instance_id();
 
 		$data_version = get_option( $data_version_option_key );
+		$settings_key = $this->get_instance_option_key();
+		$settings     = get_option( $settings_key );
 
-		if ( $data_version && version_compare( WCSDM_DATA_VERSION, $data_version, '<=' ) ) {
+		// Never persist WooCommerce defaults in place of absent or malformed settings.
+		if ( ! is_array( $settings ) || ( isset( $settings['data_version'] ) && ! is_string( $settings['data_version'] ) ) ) {
+			return;
+		}
+
+		// A resaved instance can have a newer version than its legacy marker.
+		if ( ! empty( $settings['data_version'] ) && version_compare( $settings['data_version'], (string) $data_version, '>' ) ) {
+			$data_version = $settings['data_version'];
+		}
+
+		if ( $data_version && version_compare( $data_version, WCSDM_DATA_VERSION, '>=' ) ) {
 			return;
 		}
 
@@ -120,44 +132,92 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 			$migrations[ $migration_class_name ] = $migration;
 		}
 
-		if ( $migrations ) {
-			usort( $migrations, array( $this, 'sort_version' ) );
+		if ( ! $migrations ) {
+			return;
+		}
 
-			if ( ! $this->instance_settings ) {
-				$this->init_instance_settings();
+		usort( $migrations, array( $this, 'sort_version' ) );
+
+		$this->instance_settings = $settings;
+
+		foreach ( $migrations as $migration ) {
+			// An option hook may have saved new settings during the previous step.
+			if ( get_option( $settings_key ) !== $this->instance_settings ) {
+				return;
 			}
 
-			foreach ( $migrations as $migration ) {
-				$migration->set_instance( $this );
+			$migration->set_instance( $this );
+			$changes = $migration->get_option_changes();
+			$copied  = array_replace( $this->instance_settings, $changes['update'] );
 
-				$migration_update_options = $migration->get_update_options();
-				$migration_delete_options = $migration->get_delete_options();
+			// Verify the destinations while every original value is still recoverable.
+			if ( ! $this->save_migration_settings( $copied ) ) {
+				return;
+			}
 
-				// Update the settings data.
-				if ( $migration_update_options || $migration_update_options ) {
-					$instance_settings = $this->instance_settings;
+			$cleaned = array_diff_key( $copied, array_flip( $changes['delete'] ) );
+			if ( ! $this->save_migration_settings( $cleaned ) ) {
+				return;
+			}
 
-					if ( $migration_update_options ) {
-						foreach ( $migration_update_options as $key => $value ) {
-							$instance_settings[ $key ] = $value;
-						}
-					}
-
-					if ( $migration_delete_options ) {
-						foreach ( $migration_delete_options as $key ) {
-							unset( $instance_settings[ $key ] );
-						}
-					}
-
-					if ( update_option( $this->get_instance_option_key(), $instance_settings, 'yes' ) ) {
-						$this->init_instance_settings();
-					}
-				}
-
-				// Update the latest version migrated option.
-				update_option( $data_version_option_key, $$migration->get_version(), 'yes' );
+			$version = $migration->get_version();
+			if ( ! update_option( $data_version_option_key, $version ) || get_option( $data_version_option_key ) !== $version ) {
+				return;
 			}
 		}
+	}
+
+	/**
+	 * Replace only the exact settings snapshot used to plan this migration.
+	 *
+	 * WordPress update_option() cannot condition its UPDATE on the previous value. Honor the
+	 * option filters, but stop if they change the plan, including during cleanup.
+	 *
+	 * @param array $next Proposed settings.
+	 * @return bool Whether the proposed settings are stored.
+	 */
+	private function save_migration_settings( array $next ):bool {
+		global $wpdb;
+
+		$key = $this->get_instance_option_key();
+		$old = $this->instance_settings;
+		if ( $next === $old ) {
+			return get_option( $key ) === $old;
+		}
+
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Preserve WordPress option hooks around the conditional write.
+		$value = sanitize_option( $key, $next );
+		$value = apply_filters( "pre_update_option_{$key}", $value, $old, $key );
+		$value = apply_filters( 'pre_update_option', $value, $key, $old );
+		if ( $value !== $next ) {
+			return false;
+		}
+
+		do_action( 'update_option', $key, $old, $next );
+
+		// Compare bytes so a case-only edit also prevents a stale write.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic comparison is unavailable in the Options API. Caches are invalidated below.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND BINARY option_value = %s",
+				maybe_serialize( $next ),
+				$key,
+				maybe_serialize( $old )
+			)
+		);
+
+		wp_cache_delete( $key, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		if ( 1 !== $updated ) {
+			return false;
+		}
+
+		do_action( "update_option_{$key}", $old, $next, $key );
+		do_action( 'updated_option', $key, $old, $next );
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+		$this->instance_settings = get_option( $key );
+
+		return $this->instance_settings === $next;
 	}
 
 	/**
@@ -1304,6 +1364,13 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 				// Pick first rate row data.
 				$rate = reset( $table_rates_match );
 
+				if ( ! empty( $rate['legacy_free'] ) ) {
+					return array(
+						'cost'  => 0,
+						'label' => $rate['title'],
+					);
+				}
+
 				// Hold costs data for flat total_cost_type.
 				$flat = array();
 
@@ -1329,7 +1396,9 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 					}
 
 					// Multiply shipping cost with distance unit.
-					$item_cost *= $api_response['distance'];
+					if ( empty( $rate['legacy_flat'] ) ) {
+						$item_cost *= $api_response['distance'];
+					}
 
 					if ( is_string( $item_cost ) ) {
 						$item_cost = floatVal( $item_cost );
@@ -1395,7 +1464,7 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 							$costs = array();
 
 							foreach ( $progressive as $value ) {
-								$costs[ $value['product_id'] ] = $value['item_cost'] * $value['quantity'];
+								$costs[] = $value['item_cost'] * $value['quantity'];
 							}
 
 							$cost = array_sum( $costs );
@@ -1524,6 +1593,27 @@ class Wcsdm_Legacy_Shipping_Method extends WC_Shipping_Method {
 	private function normalize_table_rate_row( $rate ) {
 		if ( ! is_array( $rate ) ) {
 			return false;
+		}
+
+		// Adapt 1.x rows only in memory. Keep the saved table intact for retries.
+		if ( ! isset( $rate['max_distance'] ) && isset( $rate['distance'], $rate['class_0'] ) ) {
+			$rate['max_distance'] = $rate['distance'];
+			$rate['title']        = ! empty( $rate['shipping_label'] ) ? $rate['shipping_label'] : $this->get_option( 'title', $this->title );
+			$rate['surcharge']    = $rate['base'] ?? 0;
+			foreach ( $rate as $key => $value ) {
+				if ( 0 === strpos( $key, 'class_' ) && $value ) {
+					$rate[ 'rate_' . $key ] = $value;
+				}
+			}
+
+			$free = $rate['free'] ?? 'no';
+			if ( 'yes_alt' === $free ) {
+				$by_total = '' !== ( $rate['free_min_amount'] ?? '' ) && WC()->cart->get_cart_contents_total() >= $rate['free_min_amount'];
+				$by_count = '' !== ( $rate['free_min_qty'] ?? '' ) && WC()->cart->get_cart_contents_count() >= $rate['free_min_qty'];
+				$free     = $by_total || $by_count ? 'yes' : 'no';
+			}
+			$rate['legacy_free'] = 'yes' === $free;
+			$rate['legacy_flat'] = 'flat' === ( $rate['cost_type'] ?? '' );
 		}
 
 		$rate = wp_parse_args(
