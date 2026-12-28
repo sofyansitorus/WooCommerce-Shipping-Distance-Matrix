@@ -25,6 +25,11 @@
   },
   "overrides": [
     {
+      "files": ["tests/js/**/*.test.js"],
+      "env": { "jest": true },
+      "rules": { "@typescript-eslint/explicit-function-return-type": "off" }
+    },
+    {
       "files": ["webpack.config.js"],
       "rules": {
         "@typescript-eslint/no-var-requires": "off",

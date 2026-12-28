@@ -64,7 +64,7 @@ jobs:
           WC_PLUGIN_DIR: /tmp/wp-plugins/woocommerce
 
   js:
-    name: TypeScript lint and type check
+    name: JavaScript tests, lint and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +73,7 @@ jobs:
           node-version: 20
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - run: yarn lint:ts
+      - run: yarn lint
       - run: yarn type-check
+      - run: yarn test:unit --runInBand
       - run: yarn build
