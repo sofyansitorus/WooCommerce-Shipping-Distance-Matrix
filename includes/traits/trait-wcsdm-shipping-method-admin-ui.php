@@ -295,7 +295,9 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 					</div>
 				</td>
 				<?php endforeach; ?>
-				<td class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'action', array( 'is_persistent' => true ), 'head' ) ); ?>"></td>
+				<th scope="col" class="<?php echo esc_attr( $this->generate_rate_row_col_class( 'action', array( 'is_persistent' => true ), 'head' ) ); ?>">
+					<?php esc_html_e( 'Actions', 'wcsdm' ); ?>
+				</th>
 			</tr>
 		<?php
 	}

@@ -22,8 +22,7 @@
 		padding: 15px 10px !important;
 		display: table-cell !important;
 
-		&:not(:last-of-type),
-		&--order {
+		&:not(&--action, &--add_rate) {
 			border-right: 1px solid rgb(195, 196, 199) !important;
 			border-spacing: 0 !important;
 		}
@@ -35,14 +34,18 @@
 			color: #6c757d !important;
 		}
 
-		&--order {
-			width: auto !important;
-			white-space: nowrap;
+		&--order,
+		&--action {
 			text-align: center !important;
 
 			&.wcsdm-col--location--head {
 				font-weight: 400;
 			}
+		}
+
+		&--order {
+			width: auto !important;
+			white-space: nowrap;
 
 			&[hidden] {
 				display: none !important;
