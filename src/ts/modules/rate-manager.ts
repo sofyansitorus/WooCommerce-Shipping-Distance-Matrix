@@ -1,4 +1,5 @@
 import { CONSTANTS } from "./constants";
+import { initCostFields } from "./cost-fields";
 import { ModalManager } from "./modal-manager";
 import jQuery from "jquery";
 
@@ -112,27 +113,31 @@ export class RateManager {
 		const title = $button.attr("title");
 		const fields = $button.data("fields") as Fields;
 
-		// Ensure modalData is a complete object
-		const modalData = {
-			title,
-			fields,
-		};
+		this.openRateModal(title, fields);
+	}
 
+	private openRateModal(
+		title: string | undefined,
+		fields: Fields,
+		rowIndex: number | null = null,
+	): void {
 		const $modal = this.modalManager.renderModal(
 			CONSTANTS.TEMPLATES.ADD_RATE,
-			modalData,
-			($modal) => this.handleAddRateConfirm($modal),
+			{ title, fields },
+			($modal) => this.handleAddRateConfirm($modal, rowIndex),
 		);
 
-		if ($modal) {
-			Object.entries(fields).forEach(([key, fieldData]) => {
-				const $field = $modal.find(`#woocommerce_wcsdm_fake--field--${key}`);
-
-				if ($field.length) {
-					$field.val(fieldData.value).trigger("change");
-				}
-			});
+		if (!$modal) {
+			return;
 		}
+
+		Object.entries(fields).forEach(([key, fieldData]) => {
+			$modal
+				.find(`#woocommerce_wcsdm_fake--field--${key}`)
+				.val(fieldData.value)
+				.trigger("change");
+		});
+		initCostFields($modal);
 	}
 
 	private handleAddRateConfirm(
@@ -205,27 +210,7 @@ export class RateManager {
 				return acc;
 			}, {});
 
-		// Ensure modalData is a complete object
-		const modalData = {
-			title,
-			fields,
-		};
-
-		const $modal = this.modalManager.renderModal(
-			CONSTANTS.TEMPLATES.ADD_RATE,
-			modalData,
-			($modal) => this.handleAddRateConfirm($modal, rowIndex),
-		);
-
-		if ($modal) {
-			Object.entries(fields).forEach(([key, fieldData]) => {
-				const $field = $modal.find(`#woocommerce_wcsdm_fake--field--${key}`);
-
-				if ($field.length) {
-					$field.val(fieldData.value).trigger("change");
-				}
-			});
-		}
+		this.openRateModal(title, fields, rowIndex);
 	}
 
 	private handleDeleteRateClick(event: JQuery.ClickEvent): void {

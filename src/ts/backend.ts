@@ -1,3 +1,4 @@
+import { initCostFields } from "./modules/cost-fields";
 import { TabManager } from "./modules/tab-manager";
 import { ApiProviderManager } from "./modules/api-provider-manager";
 import { RateManager } from "./modules/rate-manager";
@@ -18,6 +19,7 @@ import { RateManager } from "./modules/rate-manager";
 			// Initialize each manager
 			tabManager.init();
 			apiProviderManager.init();
+			initCostFields();
 			rateManager.init();
 		} catch (error) {
 			console.error("WCSDM: Error initializing backend module:", error);
