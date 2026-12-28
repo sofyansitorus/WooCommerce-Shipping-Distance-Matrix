@@ -5,7 +5,7 @@ Donate link: https://www.buymeacoffee.com/sofyansitorus?utm_source=wooreer_plugi
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -184,6 +184,13 @@ Visit the [WooReer GitHub repository](https://github.com/sofyansitorus/WooCommer
 7. Add a new rate for another delivery range.
 
 == Changelog ==
+
+= 3.2.1 =
+
+* Enhancement - Table Rates now shows an Order column only when rates share the same maximum distance. Use the stacked arrows to change which matching rate takes priority.
+* Enhancement - Improved keyboard navigation, tooltips and the Table Rates layout on small screens.
+* Enhancement - Updated the plugin title to highlight distance-based shipping for WooCommerce.
+* Documentation - Added a quick start guide, pricing examples, a provider comparison and privacy information to the README. Expanded the FAQs and clarified screenshot captions.
 
 = 3.2.0 =
 

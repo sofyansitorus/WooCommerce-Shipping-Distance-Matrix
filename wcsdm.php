@@ -15,7 +15,7 @@
  * Plugin Name:       WooReer – Distance Based Shipping for WooCommerce
  * Plugin URI:        https://wooreer.com
  * Description:       WooCommerce shipping rates calculator allows you to offer shipping rates based on distance using Google Maps, Mapbox, DistanceMatrix.ai, Geoapify, or HERE.
- * Version:           3.2.0
+ * Version:           3.2.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Sofyan Sitorus
