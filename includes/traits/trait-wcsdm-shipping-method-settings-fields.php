@@ -922,7 +922,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'type'        => 'tab_title',
 				'title'       => __( 'Table Rates Settings', 'wcsdm' ),
 				'tab_title'   => __( 'Table Rates', 'wcsdm' ),
-				'description' => __( 'Calculates shipping costs based on the distance to the shipping address and any configured advanced rules. During checkout, the applicable rate is selected from the first row that matches both the maximum-distance condition and any advanced criteria. You can manually adjust the row order using the Move Up and Move Down buttons, which become available for rows that share the same maximum-distance value.', 'wcsdm' ),
+				'description' => __( 'WooReer sorts rates by maximum distance and applies the first matching rate. Use the arrows to reorder rates with the same maximum distance.', 'wcsdm' ),
 			)
 		);
 
