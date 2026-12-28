@@ -565,7 +565,7 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 		$field    = isset( $this->instance_form_fields[ $key ] ) ? $this->instance_form_fields[ $key ] : array();
 
 		if ( empty( $rates ) ) {
-			$this->add_error( $this->format_error_message( __( 'Table rates settings cannot be empty', 'wcsdm' ), $field ) );
+			$this->add_error( $this->format_error_message( __( 'Add at least one shipping rate.', 'wcsdm' ), $field ) );
 			$is_error = true;
 		}
 
@@ -829,6 +829,13 @@ trait Wcsdm_Shipping_Method_Admin_UI {
 		}
 
 		if ( $this->get_errors() ) {
+			// Show the save outcome before the individual field errors in WooCommerce's notice.
+			array_unshift(
+				$this->errors,
+				'<strong>' . esc_html__( 'Your WooReer changes were not saved.', 'wcsdm' ) . '</strong> ' .
+				esc_html__( 'Fix the errors below and click Save changes again before leaving this page.', 'wcsdm' )
+			);
+
 			add_filter( 'woocommerce_shipping_' . $this->id . '_instance_option', array( $this, 'instance_option_on_saving' ), 999, 3 );
 			add_action( 'admin_footer', array( $this, 'hide_success_notice' ), 10 );
 
