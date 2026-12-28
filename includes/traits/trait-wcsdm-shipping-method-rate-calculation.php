@@ -139,13 +139,9 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 					break;
 
 				default:
-					$costs = array();
-
 					foreach ( $progressive as $value ) {
-						$costs[ $value['product_id'] ] = $value['item_cost'] * $value['quantity'];
+						$cost += $value['item_cost'] * $value['quantity'];
 					}
-
-					$cost = array_sum( $costs );
 					break;
 			}
 		}
@@ -206,7 +202,7 @@ trait Wcsdm_Shipping_Method_Rate_Calculation {
 			$max_cost = $this->get_option( 'max_cost', '' );
 		}
 
-		if ( $max_cost && $max_cost < $cost ) {
+		if ( (float) $max_cost > 0 && $max_cost < $cost ) {
 			$cost = $max_cost;
 		}
 

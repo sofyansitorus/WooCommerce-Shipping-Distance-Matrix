@@ -158,6 +158,9 @@ class Test_Wcsdm_Shipping_Rules extends Wcsdm_Unit_Test_Case {
 			'max: equal'        => array( 'max_order_amount', '50', 50, true ),
 			'max: above'        => array( 'max_order_amount', '50', 60, false ),
 			'max: zero'         => array( 'max_order_amount', '0', 1000, true ),
+			'max: blank'        => array( 'max_order_amount', '', 1000, true ),
+			'max: decimal zero' => array( 'max_order_amount', '0.00', 1000, true ),
+			'max: fractional'   => array( 'max_order_amount', '0.50', 1, false ),
 			'min: decimal edge' => array( 'min_order_amount', '49.99', 49.99, true ),
 		);
 	}

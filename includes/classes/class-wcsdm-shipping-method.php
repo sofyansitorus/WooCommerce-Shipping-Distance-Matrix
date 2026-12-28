@@ -323,6 +323,9 @@ class Wcsdm_Shipping_Method extends WC_Shipping_Method {
 		);
 
 		$this->init();
+
+		// WooCommerce reads this property when calculating taxes and creating rates.
+		$this->tax_status = $this->get_option( 'tax_status', 'taxable' );
 	}
 
 	/**

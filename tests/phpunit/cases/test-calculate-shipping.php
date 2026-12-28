@@ -78,6 +78,33 @@ class Test_Wcsdm_Calculate_Shipping extends Wcsdm_Unit_Test_Case {
 		return $method->rates ? array_values( $method->rates )[0] : null;
 	}
 
+	public function test_shipping_tax_status_respects_instance_setting():void {
+		$this->fake_km = '10';
+		$package       = $this->fill_cart( array( array( $this->create_product(), 1 ) ) );
+		$settings      = array( 'table_rates' => array( $this->rate_row( 100, 2 ) ) );
+
+		// Supply a 10% shipping tax without depending on the store's tax tables.
+		add_filter( 'pre_option_woocommerce_calc_taxes', static function () {
+			return 'yes';
+		} );
+		add_filter( 'woocommerce_calc_shipping_tax', static function ( $taxes, $price ) {
+			return array( 1 => $price * 0.1 );
+		}, 10, 2 );
+
+		foreach ( array( 'default' => 2, 'none' => 0, 'taxable' => 2 ) as $status => $expected_tax ) {
+			if ( 'default' !== $status ) {
+				$settings['tax_status'] = $status;
+			}
+
+			$rate = $this->rate( $this->create_method( $settings ), $package );
+			$this->assertNotNull( $rate );
+			$this->assertEqualsWithDelta( $expected_tax, array_sum( $rate->get_taxes() ), 0.0001, $status );
+			if ( method_exists( $rate, 'get_tax_status' ) ) {
+				$this->assertSame( 'default' === $status ? 'taxable' : $status, $rate->get_tax_status() );
+			}
+		}
+	}
+
 	/**
 	 * @group blocks
 	 * @dataProvider store_api_requests

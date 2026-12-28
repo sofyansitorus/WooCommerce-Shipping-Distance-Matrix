@@ -1047,7 +1047,7 @@ trait Wcsdm_Shipping_Method_Settings_Fields {
 				'rule_callback'     => function( array $rate_row ):bool {
 					$max_order_amount = $rate_row['max_order_amount'] ?? 0;
 
-					if ( $max_order_amount ) {
+					if ( (float) $max_order_amount > 0 ) {
 						return $max_order_amount >= WC()->cart->get_subtotal();
 					}
 
